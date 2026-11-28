@@ -78,7 +78,7 @@ You need an original, legitimately purchased copy of Call of Duty patched to **1
 
 1. Extract **`install.bat`** and **`cod15x.dll`** from the release zip into your Call of Duty folder.
 2. Double-click **`install.bat`** and choose **1 - Install / update**.
-3. Start multiplayer: the bottom-right corner shows **1.5x 2047**.
+3. Start multiplayer: the bottom-right corner shows **1.5x 2048**.
 
 Already on 2046 or newer? When a new release is out, type `/update` in the console and restart the game. From 2047 on, just answer **Yes** in the main menu: the game restarts by itself.
 
