@@ -4,6 +4,7 @@ Com_DPrintf_t Com_DPrintf = (Com_DPrintf_t)0x437C70;
 Com_Printf_t Com_Printf = (Com_Printf_t)0x437C00;
 Com_Error_t Com_Error = (Com_Error_t)0x437F70;
 Cmd_AddCommand_t Cmd_AddCommand = (Cmd_AddCommand_t)0x42A870;
+Cmd_ExecuteString_t Cmd_ExecuteString = (Cmd_ExecuteString_t)0x42AAB0;
 
 char *va(char *format, ...) {
 	va_list argptr;

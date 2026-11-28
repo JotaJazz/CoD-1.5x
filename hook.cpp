@@ -8,6 +8,7 @@ void CleanupExit() {
 	oCleanupExit();
 
 	Sys_Unload();
+	Update_Relaunch();
 }
 
 void Main_UnprotectModule(HMODULE hModule) {

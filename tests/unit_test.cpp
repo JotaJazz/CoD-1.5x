@@ -1,5 +1,6 @@
 // Unit tests for the pure parts of the DLL. Build from a VS x86 prompt in this folder:
 //   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\sha256.cpp ..\fov.cpp ..\names.cpp ..\update.cpp && unit_test.exe
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -10,7 +11,34 @@ static float VerticalFov(float fovX, float aspect) { // stock cgame formula: fov
 	return atanf(tanf(fovX * 3.14159265f / 360.0f) / aspect) * 360.0f / 3.14159265f;
 }
 
-int main() {
+// Update_WaitForOldGame waits for the process in COD15X_RESTART_PID (a copy of this test, "child")
+static void TestRestartWait() {
+	char exe[MAX_PATH], args[] = "unit_test child", pid[16];
+	GetModuleFileNameA(NULL, exe, sizeof(exe));
+	STARTUPINFOA si = { sizeof(si) };
+	PROCESS_INFORMATION pi;
+	assert(CreateProcessA(exe, args, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi));
+	sprintf(pid, "%lu", pi.dwProcessId);
+	SetEnvironmentVariableA("COD15X_RESTART_PID", pid);
+	Update_WaitForOldGame();
+	assert(WaitForSingleObject(pi.hProcess, 0) == WAIT_OBJECT_0);
+	assert(!GetEnvironmentVariableA("COD15X_RESTART_PID", pid, sizeof(pid))); // not passed on to later processes
+
+	DWORD start = GetTickCount();
+	Update_WaitForOldGame(); // normal start: no wait
+	SetEnvironmentVariableA("COD15X_RESTART_PID", "garbage");
+	Update_WaitForOldGame();
+	assert(GetTickCount() - start < 1000);
+}
+
+int main(int argc, char** argv) {
+	if (argc > 1) {
+		Sleep(1000);
+		return 0;
+	}
+	TestRestartWait();
+	assert(!Update_CanInstall()); // no update information yet
+
 	char h[65];
 	FILE* f = fopen("abc.txt", "wb"); fputs("abc", f); fclose(f);
 	f = fopen("empty.txt", "wb"); fclose(f);

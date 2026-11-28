@@ -4,6 +4,7 @@
 
 #define cls_realtime ((int*)0x15B8BC0) // 0x155F3E0)
 #define cls_state ((int*)0x15B8AA0)
+#define cls_keyCatchers ((int*)0x15B8AA4)
 #define clc_stringData ((PCHAR)0x148FCBC)
 #define clc_stringOffsets ((PINT)0x148DCBC)
 #define clc_demoplaying ((PINT)0x18BA6CC)
@@ -29,6 +30,11 @@ void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
 void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query);
 
+// cl_update.cpp
+void CL_UpdateFrame();
+void Cmd_Update();
+void __cdecl UI_GetAutoUpdate();
+
 // cl_console.cpp
 void Con_LoadHistory();
 void Con_SaveHistory();
@@ -36,6 +42,7 @@ void Con_SaveHistory();
 // cgame.cpp, ui.cpp: called with the base of the official DLL once it is loaded
 void CG_Init(DWORD base);
 void UI_Init(DWORD base);
+extern DWORD ui_mp; // base of the official ui DLL, 0 if another build is loaded
 
 // hud.cpp
 extern cvar_t* cg_widescreenhud;

@@ -48,4 +48,7 @@ typedef void(*xfunc)(void);
 typedef void(*Cmd_AddCommand_t)(const char*, xfunc);
 extern Cmd_AddCommand_t Cmd_AddCommand;
 
+typedef void(*Cmd_ExecuteString_t)(const char*);
+extern Cmd_ExecuteString_t Cmd_ExecuteString;
+
 char * va(char *format, ...);

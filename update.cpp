@@ -6,11 +6,12 @@
 #include "util.h"
 #include "version.h"
 #pragma comment(lib, "winhttp.lib")
+#pragma comment(lib, "user32.lib")
 
 // Update check: asks the GitHub API for the latest release once per start, on its own thread, and
 // reads the tag name (vNNNN) and the SHA-256 of cod15x.dll from the release notes. Nothing else is
 // downloaded until the player types /update (Update_Install). Win32 only, no game calls (the game
-// side is in cl_main.cpp).
+// side is in cl_update.cpp).
 
 // "tag_name": "v2045" -> 2045; 0 if missing or malformed
 int ParseLatestBuild(const char* json) {
@@ -161,9 +162,14 @@ static DWORD WINAPI Update_InstallThread(LPVOID) {
 	return 0;
 }
 
-// false if there is nothing to install (no newer release, or its notes have no SHA-256) or it already runs
+// false if there is no newer release, or its notes have no SHA-256
+bool Update_CanInstall() {
+	return Update_LatestBuild() > BUILDNUMBER && latestSha256[0];
+}
+
+// false if there is nothing to install or it already runs
 bool Update_Install() {
-	if (Update_LatestBuild() <= BUILDNUMBER || !latestSha256[0])
+	if (!Update_CanInstall())
 		return false;
 	if (InterlockedCompareExchange(&installState, UPDATE_RUNNING, UPDATE_IDLE) != UPDATE_IDLE
 		&& InterlockedCompareExchange(&installState, UPDATE_RUNNING, UPDATE_FAILED) != UPDATE_FAILED)
@@ -190,5 +196,46 @@ void Update_Cleanup() {
 	if (Update_OwnPath(self, sizeof(self))) {
 		_snprintf(old, sizeof(old), "%s.old", self);
 		DeleteFileA(old);
+	}
+}
+
+// Restart after an update: the game starts itself again as the last thing before exiting, and the new
+// process waits for the old one (its pid comes in the environment) so they don't share the config files.
+#define RESTART_PID "COD15X_RESTART_PID"
+static bool restartOnExit;
+
+void Update_RestartOnExit() {
+	restartOnExit = true;
+}
+
+void Update_Relaunch() {
+	if (!restartOnExit)
+		return;
+	char exe[MAX_PATH], pid[16];
+	GetModuleFileNameA(NULL, exe, sizeof(exe));
+	_snprintf(pid, sizeof(pid), "%lu", GetCurrentProcessId());
+	SetEnvironmentVariableA(RESTART_PID, pid);
+
+	STARTUPINFOA si = { sizeof(si) };
+	PROCESS_INFORMATION pi;
+	char* args = _strdup(GetCommandLineA()); // same parameters; CreateProcess may write to it
+	if (CreateProcessA(exe, args, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+		AllowSetForegroundWindow(pi.dwProcessId);
+		CloseHandle(pi.hThread);
+		CloseHandle(pi.hProcess);
+	}
+	free(args);
+}
+
+void Update_WaitForOldGame() {
+	char pid[16];
+	DWORD len = GetEnvironmentVariableA(RESTART_PID, pid, sizeof(pid));
+	if (!len || len >= sizeof(pid))
+		return;
+	SetEnvironmentVariableA(RESTART_PID, NULL);
+	HANDLE old = OpenProcess(SYNCHRONIZE, FALSE, strtoul(pid, NULL, 10));
+	if (old) { // already gone otherwise
+		WaitForSingleObject(old, 10000);
+		CloseHandle(old);
 	}
 }

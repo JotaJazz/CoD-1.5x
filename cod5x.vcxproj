@@ -148,6 +148,7 @@
     <ClCompile Include="cl_console.cpp" />
     <ClCompile Include="cl_main.cpp" />
     <ClCompile Include="cl_net.cpp" />
+    <ClCompile Include="cl_update.cpp" />
     <ClCompile Include="codextended.cpp" />
     <ClCompile Include="common.cpp" />
     <ClCompile Include="cvar.cpp" />

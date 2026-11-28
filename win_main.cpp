@@ -17,6 +17,7 @@ void Sys_Unload() {
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
 	Crash_Init();
+	Update_WaitForOldGame();
 
 	SetProcessDPIAware(); // otherwise Windows bitmap-scales the game window above 100% scaling
 

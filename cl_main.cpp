@@ -18,28 +18,6 @@ void CL_FOVLimit() {
 	}
 }
 
-static void CL_UpdateFrame() {
-	// update check result (update.cpp): show it in the version text of the menus, once
-	static bool updateAnnounced;
-	int latest = Update_LatestBuild();
-	if (!updateAnnounced && latest > BUILDNUMBER) {
-		updateAnnounced = true;
-		Com_Printf("^3CoD 1.5x %d is available: type ^7/update^3 to install it, or get it from https://github.com/JotaJazz/CoD-1.5x/releases\n", latest);
-		Cvar_Set("shortversion", va("1.5x (%d) - %d available, /update", BUILDNUMBER, latest));
-	}
-
-	const char* updateMessage;
-	switch (Update_Status(&updateMessage)) {
-	case UPDATE_DONE:
-		Com_Printf("^2%s\n", updateMessage);
-		Cvar_Set("shortversion", va("1.5x (%d) - restart to update", BUILDNUMBER));
-		break;
-	case UPDATE_FAILED:
-		Com_Printf("^1Update failed: %s\n", updateMessage);
-		break;
-	}
-}
-
 void CL_Frame(int msec) {
 	if (!cl_running->integer) return;
 
@@ -61,17 +39,6 @@ void __declspec(naked) CL_FrameStub()
 	}
 }
 
-void Cmd_Update() {
-	if (Update_Install())
-		Com_Printf("Downloading CoD 1.5x %d...\n", Update_LatestBuild());
-	else if (Update_LatestBuild() > BUILDNUMBER)
-		Com_Printf("The update is already running or installed, or this release can't be installed from the game: get it from https://github.com/JotaJazz/CoD-1.5x/releases\n");
-	else if (Update_LatestBuild())
-		Com_Printf("CoD 1.5x %d is the latest version.\n", BUILDNUMBER);
-	else
-		Com_Printf("No update information yet (cl_updatecheck 1 checks GitHub at startup).\n");
-}
-
 void Cmd_Borderless() {
 	if (Cmd_Argc() > 1) {
 		Cvar_Set("r_borderless", Cmd_Argv(1));
@@ -82,8 +49,7 @@ void Cmd_Borderless() {
 			Cvar_Set("com_introplayed", "1");
 		}
 
-		void(*Cbuf_ExecuteText)(const char*) = (void(*)(const char*))0x42AAB0;
-		Cbuf_ExecuteText("vid_restart");
+		Cmd_ExecuteString("vid_restart");
 	}
 	else {
 		Com_Printf("\"r_borderless\" is:\"%d\" default: \"0\"\n", Cvar_VariableIntegerValue("r_borderless"));

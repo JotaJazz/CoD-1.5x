@@ -53,7 +53,7 @@
 | **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 exe and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
 | **Crash reports** | If the game crashes, a report and a small memory dump are saved in `crashes\` next to the game and a message shows where. Attach them to an [issue](https://github.com/JotaJazz/CoD-1.5x/issues). Nothing is uploaded. |
-| **Update from the game** | At startup the client asks GitHub for the latest release; when there is a newer one, the version text in the menus says so. Type `/update` to download it: the DLL is checked against the SHA-256 in the release notes and used from the next start. `cl_updatecheck 0` disables the check. |
+| **Update from the game** | At startup the client asks GitHub for the latest release; when there is a newer one, the main menu offers it in a popup (and an Auto-Update button). **Yes** downloads it, checks the DLL against the SHA-256 in the release notes and restarts the game into it. `/update` in the console does the same; during a match it installs without restarting. `cl_updatecheck 0` disables the check. |
 | **Leaner** | ~440 lines of dead code removed, including a string compare that ran on every audio call. |
 
 ### 📦 Install without patching the game
@@ -76,7 +76,7 @@ You need an original, legitimately purchased copy of Call of Duty patched to **1
 2. Double-click **`install.bat`** and choose **1 - Install / update**.
 3. Start multiplayer: the bottom-right corner shows **1.5x 2046**.
 
-Already on 2046 or newer? When a new release is out, type `/update` in the console and restart the game.
+Already on 2046 or newer? When a new release is out, type `/update` in the console and restart the game. From 2047 on, just answer **Yes** in the main menu: the game restarts by itself.
 
 The script renames your original Miles `mss32.dll` to `mss32_original.dll` and installs CoD 1.5x as `mss32.dll`. It asks for administrator rights when the game is under Program Files. Run it again to update, or choose **2 - Uninstall** to restore the original files.
 
@@ -103,7 +103,7 @@ Rename `mss32.dll` to `mss32_original.dll`, then copy `cod15x.dll` into the fold
 | `cg_widescreenfov` | `1` | Hor+ FOV on widescreen. `0` = stock behaviour. |
 | `cg_widescreenhud` | `1` | HUD keeps 4:3 proportions on widescreen. `0` = stretched (stock). |
 | `ui_widescreen` | `1` | Menus keep 4:3 proportions on widescreen. `0` = stretched (stock). |
-| `/update` | | Download and install the latest release (used after a restart). |
+| `/update` | | Download and install the latest release. Restarts the game from the main menu; during a match it is used after a restart. |
 | `m_rawinput` | `1` | Raw mouse input. `0` = Windows cursor (pointer speed and acceleration apply). |
 | `r_borderless` | `0` | `1` = borderless window at native resolution. |
 | `cg_xui_fps` | `1` | FPS counter; position with `cg_xui_fps_x` / `cg_xui_fps_y`. |

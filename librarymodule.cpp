@@ -49,6 +49,7 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 	DWORD pBase = (DWORD)hModule;
 
 	if (strstr(lpFileName, "ui_mp") || strstr(lpFileName, "userinterface")) { /* clients updated by server */
+		ui_mp = 0; // as cgame_mp below
 		if (!IsOfficialModule(pBase, 1100126696, 0x226000)) {
 			Com_Printf("^3%s is not the official 1.5 build, 1.5x ui patches skipped\n", lpFileName);
 			return hModule;
