@@ -152,12 +152,8 @@ static __declspec(naked) void CG_ProjectToScreenStub() {
 void HUD_InitCgame(DWORD base) { // official cgame only, see CG_Init
 	cgProjectToScreen = base + 0x16E00;
 	DWORD calls[] = { 0x170CA, 0x17929, 0x183D4 }; // crosshair (2), sound overlay
-	for (int i = 0; i < 3; i++) {
-		DWORD site = base + calls[i];
-		XUNLOCK((void*)site, 5);
-		*(int*)(site + 1) = (int)CG_ProjectToScreenStub - (int)(site + 5);
-		FlushInstructionCache(GetCurrentProcess(), (void*)site, 5);
-	}
+	for (int i = 0; i < 3; i++)
+		__call(base + calls[i], (int)CG_ProjectToScreenStub);
 }
 
 // "call dword ptr [re.X]" (6 bytes) -> "call HUD_X; nop"

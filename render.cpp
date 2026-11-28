@@ -5,7 +5,7 @@
 SCR_DrawString_t SCR_DrawString = (SCR_DrawString_t)0x4E3F00;
 RE_SetColor_t RE_SetColor = (RE_SetColor_t)0x4EA700;
 
-void R_PatchNativeMode();
+static void R_PatchNativeMode();
 
 void R_Init(void) {
 	R_PatchNativeMode(); // before the engine reads the vidmode table
@@ -27,9 +27,8 @@ void R_Init(void) {
 		refreshSetByUs = false;
 	}
 
-	void(*call)(void);
-	*(int*)&call = 0x4BF480;
-	call();
+	void(*oR_Init)() = (void(*)())0x4BF480;
+	oR_Init();
 
 	if (Cvar_VariableIntegerValue("r_borderless")) {
 		int width, height;
@@ -69,7 +68,7 @@ static __declspec(naked) void SEH_StringEd_GetString_Stub() {
 	}
 }
 
-void R_PatchNativeMode() {
+static void R_PatchNativeMode() {
 	struct vidmode_t { const char* description; int width, height; float pixelAspect; };
 	vidmode_t* modes = (vidmode_t*)0x5B21C0;
 

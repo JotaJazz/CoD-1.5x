@@ -214,9 +214,8 @@ void CG_DrawFPS(float y) {
 			M_DrawShadowString(x->integer, y->integer, 1, .20, vColorWhite, va("FPS: %d", fps), NULL, NULL, NULL);
 		}
 	} else {
-		void(*call)(float);
-		*(int*)&call = CGAME_OFF(0x30015AE0);
-		call(y);
+		void(*oCG_DrawFPS)(float) = (void(*)(float))CGAME_OFF(0x30015AE0);
+		oCG_DrawFPS(y);
 	}
 }
 void CG_Init(DWORD base) {

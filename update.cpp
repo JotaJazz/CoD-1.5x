@@ -102,12 +102,12 @@ int Update_LatestBuild() {
 // and put it in place of our own DLL. Windows lets a loaded DLL be renamed, so the running copy
 // becomes <name>.old (deleted at the next start, Update_Cleanup) and the new one is used after a
 // restart. Runs on its own thread; Update_Status() tells the game how it went.
-static volatile LONG installState; // 0 idle, 1 running, 2 done, 3 failed
+static volatile LONG installState; // UPDATE_*
 static char installMessage[256];
 
 static void Update_Fail(const char* message) {
 	strncpy(installMessage, message, sizeof(installMessage) - 1);
-	InterlockedExchange(&installState, 3);
+	InterlockedExchange(&installState, UPDATE_FAILED);
 }
 
 static bool Update_OwnPath(char* path, int size) {
@@ -157,7 +157,7 @@ static DWORD WINAPI Update_InstallThread(LPVOID) {
 		return Update_Fail("can't replace the DLL: close the game and run install.bat"), 0;
 	}
 	_snprintf(installMessage, sizeof(installMessage) - 1, "CoD 1.5x %d installed. Restart the game to use it.", build);
-	InterlockedExchange(&installState, 2);
+	InterlockedExchange(&installState, UPDATE_DONE);
 	return 0;
 }
 
@@ -165,7 +165,8 @@ static DWORD WINAPI Update_InstallThread(LPVOID) {
 bool Update_Install() {
 	if (Update_LatestBuild() <= BUILDNUMBER || !latestSha256[0])
 		return false;
-	if (InterlockedCompareExchange(&installState, 1, 0) != 0 && InterlockedCompareExchange(&installState, 1, 3) != 3)
+	if (InterlockedCompareExchange(&installState, UPDATE_RUNNING, UPDATE_IDLE) != UPDATE_IDLE
+		&& InterlockedCompareExchange(&installState, UPDATE_RUNNING, UPDATE_FAILED) != UPDATE_FAILED)
 		return false;
 	HANDLE thread = CreateThread(NULL, 0, Update_InstallThread, NULL, 0, NULL);
 	if (!thread)
@@ -174,12 +175,12 @@ bool Update_Install() {
 	return true;
 }
 
-// 2 done / 3 failed with a message once (then 0 until the next try), 1 running, 0 idle
+// UPDATE_*; DONE and FAILED come with a message and are returned once
 int Update_Status(const char** message) {
 	LONG state = InterlockedCompareExchange(&installState, 0, 0);
 	*message = installMessage;
-	if (state == 2 || state == 3)
-		InterlockedExchange(&installState, state == 2 ? 4 : 0); // 4: done, report once and stay installed
+	if (state == UPDATE_DONE || state == UPDATE_FAILED)
+		InterlockedExchange(&installState, state == UPDATE_DONE ? UPDATE_REPORTED : UPDATE_IDLE);
 	return state;
 }
 

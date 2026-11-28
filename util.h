@@ -25,6 +25,7 @@ bool ParseReleaseSha256(const char* json, char hex[65]);
 void Update_Start();
 int Update_LatestBuild();
 bool Update_Install();
+enum { UPDATE_IDLE, UPDATE_RUNNING, UPDATE_DONE, UPDATE_FAILED, UPDATE_REPORTED }; // REPORTED: done and already reported
 int Update_Status(const char** message);
 void Update_Cleanup();
 

@@ -14,21 +14,6 @@
 #define cs1 (clc_stringData + clc_stringOffsets[1])
 #define gameWindow ((HWND*)0x1999D68)
 
-static bool unlock_client_structure() {
-	__try {
-	XUNLOCK((void*)cls_realtime, sizeof(int));
-	XUNLOCK((void*)cls_state, sizeof(int));
-	XUNLOCK((void*)clc_demoplaying, 4);
-	XUNLOCK((void*)cls_numglobalservers, sizeof(int)); // idk if needed
-	XUNLOCK((void*)cls_pingUpdateSource, sizeof(int));  // idk if needed
-	}
-	__except (1) {
-		return false;
-	}
-
-	return true;
-}
-
 // codextended.cpp, hook.cpp, win_authority.cpp, librarymodule.cpp, win_main.cpp
 void codextended();
 void apply_hooks();

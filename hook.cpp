@@ -4,9 +4,8 @@
 void CleanupExit() {
 	Con_SaveHistory();
 
-	void(*o)();
-	*(UINT32*)&o = 0x40EF70;
-	o();
+	void(*oCleanupExit)() = (void(*)())0x40EF70;
+	oCleanupExit();
 
 	Sys_Unload();
 }
@@ -19,6 +18,21 @@ void Main_UnprotectModule(HMODULE hModule) {
 	SIZE_T size = ntHeader->OptionalHeader.SizeOfImage;
 	DWORD oldProtect;
 	VirtualProtect((LPVOID)hModule, size, PAGE_EXECUTE_READWRITE, &oldProtect);
+}
+
+static bool unlock_client_structure() {
+	__try {
+		XUNLOCK((void*)cls_realtime, sizeof(int));
+		XUNLOCK((void*)cls_state, sizeof(int));
+		XUNLOCK((void*)clc_demoplaying, 4);
+		XUNLOCK((void*)cls_numglobalservers, sizeof(int)); // idk if needed
+		XUNLOCK((void*)cls_pingUpdateSource, sizeof(int));  // idk if needed
+	}
+	__except (1) {
+		return false;
+	}
+
+	return true;
 }
 
 void apply_hooks() {

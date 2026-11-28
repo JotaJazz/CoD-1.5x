@@ -30,11 +30,11 @@ static void CL_UpdateFrame() {
 
 	const char* updateMessage;
 	switch (Update_Status(&updateMessage)) {
-	case 2:
+	case UPDATE_DONE:
 		Com_Printf("^2%s\n", updateMessage);
 		Cvar_Set("shortversion", va("1.5x (%d) - restart to update", BUILDNUMBER));
 		break;
-	case 3:
+	case UPDATE_FAILED:
 		Com_Printf("^1Update failed: %s\n", updateMessage);
 		break;
 	}
@@ -82,8 +82,7 @@ void Cmd_Borderless() {
 			Cvar_Set("com_introplayed", "1");
 		}
 
-		void(*Cbuf_ExecuteText)(const char*);
-		*(UINT32*)&Cbuf_ExecuteText = 0x42AAB0;
+		void(*Cbuf_ExecuteText)(const char*) = (void(*)(const char*))0x42AAB0;
 		Cbuf_ExecuteText("vid_restart");
 	}
 	else {
@@ -92,8 +91,7 @@ void Cmd_Borderless() {
 }
 
 void CL_Init(void) {
-	void(*oCL_Init)();
-	*(int*)(&oCL_Init) = 0x413380;
+	void(*oCL_Init)() = (void(*)())0x413380;
 	oCL_Init();
 
 	cl_running = Cvar_Get("cl_running", "0", CVAR_ROM);
