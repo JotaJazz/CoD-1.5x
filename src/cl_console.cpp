@@ -56,3 +56,51 @@ void Con_LoadHistory() {
 	fclose(f);
 	CON_NEXT_HISTORY = CON_HISTORY_LINE = count;
 }
+
+// Tab in the console: the engine lists the commands and cvars that start with the text. Here cvars are
+// listed with their value, and when nothing starts with the text, what contains it is listed.
+#define CON_FIELD_TEXT ((const char*)0x148887C)
+#define completionMatches (*(int*)0x8BBD28)
+#define completionString (*(const char**)0x8BC138) // what is being completed, without the slash
+#define completionPrefix ((const char*)0x8BBD38)   // common start of all the matches
+#define cvar_vars (*(cvar_t**)0x1912AE4)
+struct cmd_t { cmd_t* next; const char* name; };
+#define cmd_functions (*(cmd_t**)0x8D2618)
+
+static void Con_PrintCvar(const cvar_t* var) {
+	if (Con_IsSecretCvar(var->name))
+		Com_Printf("    %s\n", var->name);
+	else if (!strcmp(var->string, var->resetString))
+		Com_Printf("    %s ^7\"%.80s^7\"\n", var->name, var->string);
+	else
+		Com_Printf("    %s ^7\"%.80s^7\" (default \"%.80s^7\")\n", var->name, var->string, var->resetString);
+}
+
+void __cdecl Con_PrintCvarMatch(const char* name) {
+	cvar_t* var = _strnicmp(name, completionPrefix, strlen(completionPrefix)) ? NULL : Cvar_FindVar(name);
+	if (var)
+		Con_PrintCvar(var);
+}
+
+void Con_CompleteCommand() {
+	completionMatches = -1; // the engine only counts when it completes a command or cvar name
+	((void(*)())0x40D9B0)();
+	if (completionMatches != 0 || strlen(completionString) < 2)
+		return;
+
+	bool found = false;
+	for (cmd_t* cmd = cmd_functions; cmd; cmd = cmd->next) {
+		if (!Com_ContainsNoCase(cmd->name, completionString))
+			continue;
+		if (!found) Com_Printf("]%s\n", CON_FIELD_TEXT);
+		found = true;
+		Com_Printf("    %s\n", cmd->name);
+	}
+	for (cvar_t* var = cvar_vars; var; var = var->next) {
+		if (!Com_ContainsNoCase(var->name, completionString))
+			continue;
+		if (!found) Com_Printf("]%s\n", CON_FIELD_TEXT);
+		found = true;
+		Con_PrintCvar(var);
+	}
+}

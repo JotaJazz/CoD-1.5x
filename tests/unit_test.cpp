@@ -148,6 +148,9 @@ int main(int argc, char** argv) {
 	assert(!Con_IsSavedHistoryLine("/rcon login secret") && !Con_IsSavedHistoryLine("RCON status"));
 	assert(!Con_IsSavedHistoryLine("/set rconPassword x") && !Con_IsSavedHistoryLine("password abc"));
 
+	assert(Com_ContainsNoCase("cg_Fov", "FOV") && Com_ContainsNoCase("abc", "") && !Com_ContainsNoCase("ab", "abc") && !Com_ContainsNoCase("", "a"));
+	assert(Con_IsSecretCvar("rconPassword") && Con_IsSecretCvar("g_password") && Con_IsSecretCvar("cl_cdkey") && !Con_IsSecretCvar("cg_fov"));
+
 	printf("ok\n");
 	return 0;
 }

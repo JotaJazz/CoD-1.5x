@@ -44,6 +44,8 @@ void __cdecl UI_GetAutoUpdate();
 // cl_console.cpp
 void Con_LoadHistory();
 void Con_SaveHistory();
+void __cdecl Con_PrintCvarMatch(const char* name);
+void Con_CompleteCommand();
 
 // cgame.cpp, ui.cpp: called with the base of the official DLL once it is loaded
 void CG_Init(DWORD base);

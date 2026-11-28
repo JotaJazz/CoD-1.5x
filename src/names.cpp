@@ -118,6 +118,19 @@ const char* Com_AddChatTime(const char* cmd, const char* time, char* out, int si
 	return out;
 }
 
+bool Com_ContainsNoCase(const char* text, const char* part) {
+	size_t len = strlen(part);
+	for (; *text; text++)
+		if (!_strnicmp(text, part, len))
+			return true;
+	return !len;
+}
+
+// cvars whose value the console must not show on its own (Tab), e.g. while streaming
+bool Con_IsSecretCvar(const char* name) {
+	return Com_ContainsNoCase(name, "password") || Com_ContainsNoCase(name, "cdkey");
+}
+
 // Console history is saved to a text file: leave out empty lines and anything that can carry a password.
 bool Con_IsSavedHistoryLine(const char* line) {
 	if (!line)
@@ -126,8 +139,5 @@ bool Con_IsSavedHistoryLine(const char* line) {
 		line++;
 	if (!*line || !_strnicmp(line, "rcon", 4))
 		return false;
-	for (const char* p = line; *p; p++)
-		if (!_strnicmp(p, "password", 8))
-			return false;
-	return true;
+	return !Com_ContainsNoCase(line, "password");
 }

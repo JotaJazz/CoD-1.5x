@@ -52,6 +52,8 @@
 | **Safe server downloads** | The game saves each download under the name the server sends, without checking for `..`, so a server could write files outside `Main`. Only `folder/name.pk3` names are accepted now; anything else disconnects with an error. |
 | **HTTPS server downloads** | Servers with `sv_wwwDownload` can use `https://` addresses, and `http://` ones that redirect to it; the game's own HTTP library only knows plain HTTP. Files are checked (pk3, size) before they are used, and if the web download fails the game goes on with the normal one. `ftp://` and addresses with a user and password use the normal download. |
 | **Brightness in borderless** | `r_gamma` is kept: in borderless something in Windows resets it a second after the game sets it, so the brightness slider did nothing. The desktop gets its own brightness back on alt-tab, on exit and after a crash. `r_ignorehwgamma 1` turns it off. |
+| **Console Tab** | Lists cvars with their value (and default when it differs; passwords are never shown). When nothing starts with the text, what contains it is listed: `fov` + Tab shows `cg_fov`. |
+| **Favorites fix** | With 128 favorites, the maximum, the game lost all of them on the next start. |
 | **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 exe and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
 | **Crash reports** | If the game crashes, a report and a small memory dump are saved in `crashes\` next to the game and a message shows where. Attach them to an [issue](https://github.com/JotaJazz/CoD-1.5x/issues). Nothing is uploaded. |

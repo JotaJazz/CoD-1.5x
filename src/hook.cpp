@@ -82,6 +82,13 @@ void apply_hooks() {
 
 	__call(0x512042, (int)R_Init);
 
+	__call(0x40DC96, (int)Con_CompleteCommand); // Tab in the console
+	PATCH_PUSH_INT_PTR_VALUE(0x40DC16, (int)Con_PrintCvarMatch); // mov edi, callback
+
+	// favorites: 128 can be added, but a servercache.dat with 128 was refused on load and all were lost
+	XUNLOCK((void*)0x419065, 1);
+	*(BYTE*)0x419065 = 0x77; // jae -> ja
+
 	__nop(0x418943, 6); //remove flickering when loading into a map.
 
 	__jmp(0x466E07, (int)IN_MouseMove); // IN_Frame tail call

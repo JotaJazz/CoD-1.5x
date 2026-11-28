@@ -18,6 +18,8 @@ bool Com_IsSafeDownloadName(const char* name);
 int Com_ParseHostPort(const char* address, char* host, int hostSize, int defaultPort);
 const char* Com_AddChatTime(const char* cmd, const char* time, char* out, int size);
 bool Con_IsSavedHistoryLine(const char* line);
+bool Com_ContainsNoCase(const char* text, const char* part);
+bool Con_IsSecretCvar(const char* name);
 
 // update.cpp
 int ParseLatestBuild(const char* json);
