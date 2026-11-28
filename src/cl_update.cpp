@@ -5,25 +5,12 @@
 // auto-update popup of the menus (auto_update.menu, left without a server) and restarts the game into it.
 
 #define UPDATE_URL "https://github.com/JotaJazz/CoD-1.5x/releases"
-#define CA_DISCONNECTED 0 // cls_state in the main menu
 #define KEYCATCH_CONSOLE 1
 #define KEYCATCH_UI 2
 #define UIMENU_AUTOUPDATE 9 // opens "auconfirm", see UI_Init
 
 static bool popupPending;       // a new version to offer, waiting for the main menu
 static bool restartAfterUpdate; // asked for in the main menu: restart when it is installed
-
-// Cvar_Set also takes "force" in eax, needed for the read-only cvars of the popup
-static void Cvar_SetForce(const char* name, const char* value) {
-	__asm {
-		push value
-		push name
-		mov eax, 1
-		mov ecx, 0x43BBB0
-		call ecx
-		add esp, 8
-	}
-}
 
 static void UI_SetActiveMenu(int menu) {
 	__asm {

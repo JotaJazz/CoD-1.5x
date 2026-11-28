@@ -4,9 +4,12 @@
 
 #define cls_realtime ((int*)0x15B8BC0) // 0x155F3E0)
 #define cls_state ((int*)0x15B8AA0)
+#define CA_DISCONNECTED 0 // cls_state in the main menu
 #define cls_keyCatchers ((int*)0x15B8AA4)
 #define clc_stringData ((PCHAR)0x148FCBC)
 #define clc_stringOffsets ((PINT)0x148DCBC)
+#define clc_wwwDisconnected (*(int*)0x18954C0) // HTTP download that goes on without the server
+#define clc_downloadSize (*(int*)0x18B9A78)
 #define clc_demoplaying ((PINT)0x18BA6CC)
 #define cls_numglobalservers ((int*)0x15BD5E8)
 #define cls_pingUpdateSource ((int*)0x1894A74)
@@ -29,6 +32,9 @@ void CL_FrameStub();
 void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
 void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query);
+int __cdecl DL_BeginDownload(const char* localName, const char* url, int debug);
+int __cdecl DL_DownloadLoop();
+void CL_DownloadFrame();
 
 // cl_update.cpp
 void CL_UpdateFrame();

@@ -154,6 +154,7 @@
     <ClCompile Include="src\cvar.cpp" />
     <ClCompile Include="src\crash.cpp" />
     <ClCompile Include="src\discord.cpp" />
+    <ClCompile Include="src\download.cpp" />
     <ClCompile Include="src\dllmain.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</CompileAsManaged>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

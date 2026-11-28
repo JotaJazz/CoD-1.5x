@@ -74,6 +74,9 @@ void apply_hooks() {
 
 	__call(0x410E76, (int)CL_BeginDownloadStub); // only caller, in CL_NextDownload
 
+	__jmp(0x43CFB0, (int)DL_BeginDownload); // HTTP downloads, see cl_net.cpp
+	__jmp(0x43D2D0, (int)DL_DownloadLoop);
+
 	__call(0x439FCA, (int)CL_Init);
 	__call(0x43A617, (int)CL_Init);
 

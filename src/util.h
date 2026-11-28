@@ -33,5 +33,11 @@ void Update_RestartOnExit();
 void Update_Relaunch();
 void Update_WaitForOldGame();
 
+// download.cpp
+enum { DOWNLOAD_RUNNING, DOWNLOAD_DONE, DOWNLOAD_FAILED, DOWNLOAD_IDLE }; // the first three as the engine's dlStatus_t
+bool Download_Start(const char* url, const char* target, int expected);
+int Download_Status(int* received, const char** error);
+void Download_Cancel();
+
 // crash.cpp
 void Crash_Init();

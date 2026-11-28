@@ -24,6 +24,7 @@ void CL_Frame(int msec) {
 	CL_DiscordFrame();
 	CL_FOVLimit();
 	CL_UpdateFrame();
+	CL_DownloadFrame();
 }
 
 UINT_PTR pcl_frame = (UINT_PTR)0x412710;

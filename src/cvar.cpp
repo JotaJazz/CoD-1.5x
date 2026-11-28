@@ -13,3 +13,15 @@ int Cvar_VariableIntegerValue(const char *var_name) {
 	}
 	return var->integer;
 }
+
+// Cvar_Set also takes "force" in eax, needed for read-only cvars
+void Cvar_SetForce(const char* name, const char* value) {
+	__asm {
+		push value
+		push name
+		mov eax, 1
+		mov ecx, 0x43BBB0
+		call ecx
+		add esp, 8
+	}
+}

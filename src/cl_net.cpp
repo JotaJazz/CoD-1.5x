@@ -71,3 +71,38 @@ __declspec(naked) void CL_TokenizeServerCommandStub() {
 		jmp ecx
 	}
 }
+
+// HTTP server downloads (sv_wwwDownload): the engine's old HTTP library (libwww) has no HTTPS. These two
+// replace its start and per-frame step. When they fail the engine falls back to the slow download from
+// the game server by itself.
+int __cdecl DL_BeginDownload(const char* localName, const char* url, int debug) {
+	if (!Download_Start(url, localName, clc_downloadSize)) {
+		Com_Printf("^3Can't download from %.200s: only http and https are supported\n", url ? url : "");
+		return 0;
+	}
+	Com_Printf("Downloading %.200s\n", url);
+	Cvar_SetForce("cl_downloadName", url);
+	return 1;
+}
+
+int __cdecl DL_DownloadLoop() {
+	int received = 0;
+	const char* error = "";
+	int status = Download_Status(&received, &error);
+	if (status == DOWNLOAD_IDLE)
+		return DOWNLOAD_DONE; // as the engine's
+	Cvar_SetForce("cl_downloadCount", va("%d", received));
+	if (status == DOWNLOAD_RUNNING)
+		return status;
+
+	Cvar_SetForce("ui_dl_running", "0");
+	if (status == DOWNLOAD_FAILED)
+		Com_Printf("^3HTTP download failed: %s\n", error);
+	return status;
+}
+
+// the player left the server: the engine stops asking for the download
+void CL_DownloadFrame() {
+	if (*cls_state == CA_DISCONNECTED && !clc_wwwDisconnected)
+		Download_Cancel();
+}

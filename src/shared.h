@@ -255,6 +255,7 @@ extern Cvar_Get_t Cvar_Get;
 extern Cvar_FindVar_t Cvar_FindVar;
 
 int Cvar_VariableIntegerValue(const char* var_name);
+void Cvar_SetForce(const char* name, const char* value);
 
 void Q_strncpyz(char *dest, const char *src, int destsize);
 

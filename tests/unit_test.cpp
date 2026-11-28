@@ -1,8 +1,9 @@
 // Unit tests for the pure parts of the DLL. Build from a VS x86 prompt in this folder:
-//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp && unit_test.exe
+//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp ..\src\download.cpp && unit_test.exe
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <math.h>
 #include <assert.h>
 #include "../src/util.h"
@@ -31,12 +32,45 @@ static void TestRestartWait() {
 	assert(GetTickCount() - start < 1000);
 }
 
+static int WaitDownload(int* received, const char** error) {
+	int status;
+	while ((status = Download_Status(received, error)) == DOWNLOAD_RUNNING)
+		Sleep(20);
+	return status;
+}
+
+// Refused addresses and a server that isn't there; with arguments (url, size) a real download to www_test.pk3
+static void TestDownload() {
+	int received = 0;
+	const char* error = "";
+	assert(Download_Status(&received, &error) == DOWNLOAD_IDLE);
+	assert(!Download_Start("ftp://127.0.0.1/a.pk3", "www_test.pk3", 0));
+	assert(!Download_Start("file:///c:/a.pk3", "www_test.pk3", 0) && !Download_Start("", "www_test.pk3", 0) && !Download_Start(NULL, "x", 0));
+	assert(Download_Start("http://127.0.0.1:1/a.pk3", "www_test.pk3", 0));
+	assert(WaitDownload(&received, &error) == DOWNLOAD_FAILED && !received && *error);
+	assert(Download_Status(&received, &error) == DOWNLOAD_IDLE); // reported once
+	assert(Download_Start("http://127.0.0.1:1/a.pk3", "www_test.pk3", 0));
+	Download_Cancel();
+	assert(Download_Status(&received, &error) == DOWNLOAD_IDLE);
+	assert(GetFileAttributesA("www_test.pk3") == INVALID_FILE_ATTRIBUTES);
+}
+
 int main(int argc, char** argv) {
+	if (argc == 4) { // unit_test download <url> <size>: manual
+		int received = 0;
+		const char* error = "";
+		if (!Download_Start(argv[2], "www_test.pk3", atoi(argv[3]))) { printf("refused\n"); return 1; }
+		int status = WaitDownload(&received, &error);
+		printf("%s %d bytes %s\n", status == DOWNLOAD_DONE ? "done" : "failed", received, status == DOWNLOAD_DONE ? "" : error);
+		return status != DOWNLOAD_DONE;
+	}
 	if (argc > 1) {
 		Sleep(1000);
 		return 0;
 	}
 	TestRestartWait();
+	DeleteFileA("www_test.pk3");
+	TestDownload();
 	assert(!Update_CanInstall()); // no update information yet
 
 	char h[65];
