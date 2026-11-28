@@ -88,3 +88,43 @@ static void R_PatchNativeMode() {
 	if (!orig_SEH_StringEd_GetString)
 		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)0x4B1590, (PBYTE)SEH_StringEd_GetString_Stub);
 }
+
+// r_gamma: the engine sets the gamma ramp of the monitor when the renderer starts, but in borderless
+// something outside the game (seen on Windows 11) resets it a second later. Set it again when that happens,
+// and give the desktop its own back while another window is in front: the ramp is for the whole monitor.
+#define deviceSupportsGamma (*(int*)0x199BC6C) // 0 with r_ignorehwgamma
+#define gammaTable ((BYTE*)0x145AA10)          // what the engine wants, 256 entries for all the channels
+#define desktopRamp ((WORD*)0x145FB78)         // [3][256], saved by the engine at startup
+
+void R_GammaFrame() {
+	static DWORD next;
+	static bool away;   // another window is in front, the desktop has its ramp
+	static int retries; // don't fight forever with a program that keeps its own ramp
+	DWORD now = GetTickCount();
+	bool front = GetForegroundWindow() == *gameWindow;
+	if (!deviceSupportsGamma || ((int)(now - next) < 0 && front != away))
+		return;
+	next = now + 1000;
+	if (gammaTable[64] == 64 && gammaTable[128] == 128 && gammaTable[192] == 192)
+		return; // r_gamma 1
+
+	HDC dc = GetDC(NULL);
+	if (!front) {
+		if (!away)
+			SetDeviceGammaRamp(dc, desktopRamp);
+		away = true;
+		retries = 0;
+	}
+	else {
+		WORD ramp[3][256];
+		bool lost = GetDeviceGammaRamp(dc, ramp) && abs(ramp[0][64] - gammaTable[64] * 257) > 512 || away;
+		away = false;
+		if (lost && retries < 10) {
+			retries++;
+			for (int i = 0; i < 256; i++)
+				ramp[0][i] = ramp[1][i] = ramp[2][i] = gammaTable[i] * 257;
+			SetDeviceGammaRamp(dc, ramp);
+		}
+	}
+	ReleaseDC(NULL, dc);
+}

@@ -58,6 +58,7 @@ void HUD_InitCgame(DWORD base);
 
 // render.cpp
 void R_Init();
+void R_GammaFrame();
 
 // in_win.cpp
 void IN_InitRawInput(HWND hWnd);

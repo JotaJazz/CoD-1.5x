@@ -8,6 +8,7 @@
 #pragma comment(lib, "dbghelp.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "gdi32.lib")
 
 // Crash handler: on an unhandled exception, save crashes\crash-<time>.txt (summary, registers, likely
 // return addresses) and a small .dmp next to the exe, then tell the player where they are.
@@ -47,6 +48,9 @@ static BOOL CALLBACK MinimizeOwnWindow(HWND hWnd, LPARAM) {
 		ShowWindow(hWnd, SW_MINIMIZE);
 	return TRUE;
 }
+
+static WORD startRamp[3][256]; // the game changes the gamma of the whole monitor
+static bool startRampSaved;
 
 static LONG WINAPI Crash_Filter(EXCEPTION_POINTERS* ep) {
 	static LONG entered;
@@ -117,6 +121,12 @@ static LONG WINAPI Crash_Filter(EXCEPTION_POINTERS* ep) {
 		CloseHandle(dmp);
 	}
 
+	if (startRampSaved) {
+		HDC dc = GetDC(NULL);
+		SetDeviceGammaRamp(dc, startRamp);
+		ReleaseDC(NULL, dc);
+	}
+
 	if (getenv("COD15X_CRASH_NODIALOG")) // automated test: files only
 		return EXCEPTION_EXECUTE_HANDLER;
 
@@ -142,5 +152,8 @@ static LONG WINAPI Crash_Filter(EXCEPTION_POINTERS* ep) {
 }
 
 void Crash_Init() {
+	HDC dc = GetDC(NULL);
+	startRampSaved = GetDeviceGammaRamp(dc, startRamp) != FALSE;
+	ReleaseDC(NULL, dc);
 	SetUnhandledExceptionFilter(Crash_Filter);
 }
