@@ -6,7 +6,6 @@
 #define PMF_JUMPING 0x2000
 #define JUMP_LAND_SLOWDOWN_TIME 1800
 
-
 DWORD cgame_mp;
 #define M_DrawShadowString(x,y,font,fontscale,color,text,a,b,c) \
 	RE_SetColor(vColorBlack); \
@@ -15,10 +14,32 @@ DWORD cgame_mp;
 	SCR_DrawString(x,y,font,fontscale,color,text,a,b,c); \
 	RE_SetColor(NULL);
 
+static playerState_t* PM_PlayerState()
+{
+	return (*(pmove_t**)(cgame_mp + 0x1a0ed0))->ps; // pm
+}
+
+// the server turns the slowdown off with jump_slowdownEnable 0 (on if it doesn't set it)
+static bool Jump_SlowdownDisabled()
+{
+	char* jump_slowdownEnable = Info_ValueForKey(cs1, "jump_slowdownEnable");
+	return *jump_slowdownEnable && atoi(jump_slowdownEnable) == 0;
+}
+
+static double Jump_SlowdownFactor()
+{
+	if (Jump_SlowdownDisabled())
+		return 1.0;
+
+	playerState_t* ps = PM_PlayerState();
+	if (ps->pm_time < 1700)
+		return (double)ps->pm_time * 0.00088235294 + 1.0;
+	return 2.5;
+}
+
 void Jump_ApplySlowdown()
 {
-	int* pm = (int*)(cgame_mp + 0x1a0ed0);
-	playerState_t* ps = ((pmove_t*)*((int*)pm))->ps;
+	playerState_t* ps = PM_PlayerState();
 
 	if (ps->pm_flags & PMF_JUMPING)
 	{
@@ -48,8 +69,7 @@ void Jump_ApplySlowdown()
 			scale = 0.64999998;
 		}
 
-		char* jump_slowdownEnable = Info_ValueForKey(cs1, "jump_slowdownEnable");
-		if (*jump_slowdownEnable && atoi(jump_slowdownEnable) == 0)
+		if (Jump_SlowdownDisabled())
 			return;
 		VectorScale(ps->velocity, scale, ps->velocity);
 	}
@@ -68,12 +88,10 @@ __declspec(naked) void hook_PM_WalkMove_Naked()
 
 void hook_PM_SlideMove(float primal_velocity_0, float primal_velocity_1, float primal_velocity_2)
 {
-	char* jump_slowdownEnable = Info_ValueForKey(cs1, "jump_slowdownEnable");
-	if (*jump_slowdownEnable && atoi(jump_slowdownEnable) == 0)
+	if (Jump_SlowdownDisabled())
 		return;
 
-	int* pm = (int*)(cgame_mp + 0x1a0ed0);
-	playerState_t* ps = ((pmove_t*)*((int*)pm))->ps;
+	playerState_t* ps = PM_PlayerState();
 	if (ps->pm_time)
 	{
 		ps->velocity[0] = primal_velocity_0;
@@ -103,18 +121,7 @@ __declspec(naked) void hook_PM_SlideMove_Naked()
 
 void Jump_GetLandFactor()
 {
-	int* pm = (int*)(cgame_mp + 0x1a0ed0);
-	playerState_t* ps = ((pmove_t*)*((int*)pm))->ps;
-
-	double factor;
-
-	char* jump_slowdownEnable = Info_ValueForKey(cs1, "jump_slowdownEnable");
-	if (*jump_slowdownEnable && atoi(jump_slowdownEnable) == 0)
-		factor = 1.0;
-	else if (ps->pm_time < 1700)
-		factor = (double)ps->pm_time * 0.00088235294 + 1.0;
-	else
-		factor = 2.5;
+	double factor = Jump_SlowdownFactor();
 
 	__asm fld factor
 }
@@ -132,23 +139,7 @@ __declspec(naked) void hook_Jump_Start_Naked()
 
 void custom_PM_GetReducedFriction()
 {
-	double friction;
-
-	char* jump_slowdownEnable = Info_ValueForKey(cs1, "jump_slowdownEnable");
-	if (*jump_slowdownEnable && atoi(jump_slowdownEnable) == 0)
-	{
-		friction = 1.0;
-	}
-	else
-	{
-		int* pm = (int*)(cgame_mp + 0x1a0ed0);
-		playerState_t* ps = ((pmove_t*)*((int*)pm))->ps;
-
-		if (ps->pm_time < 1700)
-			friction = (double)ps->pm_time * 0.00088235294 + 1.0;
-		else
-			friction = 2.5;
-	}
+	double friction = Jump_SlowdownFactor();
 
 	__asm fld friction
 }
