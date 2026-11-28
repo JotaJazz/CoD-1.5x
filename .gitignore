@@ -2,7 +2,6 @@
 Debug/
 Release/
 Dev/
-EXE/
 *.VC.db
 *.user
 *.filters
