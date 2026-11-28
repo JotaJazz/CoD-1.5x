@@ -1,0 +1,73 @@
+#include "client.h"
+
+// What comes from and goes to the servers: downloads, the master server query, chat.
+
+// CL_NextDownload -> CL_BeginDownload(localName in eax, remoteName on the stack): the local name comes
+// from the server and decides where the file is written. Drop the connection instead of writing outside.
+static void __cdecl CL_CheckDownloadName(const char* localName) {
+	if (!Com_IsSafeDownloadName(localName))
+		Com_Error(ERR_DROP, "Server tried to download a file with an unsafe name:\n%.100s", localName ? localName : "");
+}
+
+__declspec(naked) void CL_BeginDownloadStub() {
+	__asm {
+		push eax
+		push eax
+		call CL_CheckDownloadName
+		add esp, 4
+		pop eax
+		mov ecx, 0x410D50 // CL_BeginDownload
+		jmp ecx
+	}
+}
+
+// The server list only asks codmaster.activision.com. Send the same getservers query to a second
+// master (cl_masterServer2, empty = off) so the list still fills if Activision's goes away; the engine
+// merges both answers and skips servers it already has.
+typedef void(__cdecl* NET_OutOfBandPrint_t)(int sock, netadr_t adr, const char* format, ...);
+void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query) {
+	NET_OutOfBandPrint_t NET_OutOfBandPrint = (NET_OutOfBandPrint_t)0x44C290;
+	NET_OutOfBandPrint(sock, adr, query); // the engine passes the query as the format, keep that
+
+	char host[256];
+	int port = Com_ParseHostPort(Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE)->string, host, sizeof(host), 20510);
+	if (!port)
+		return;
+	hostent* h = gethostbyname(host); // blocks like the engine's own lookup of the Activision master
+	if (!h || h->h_addrtype != AF_INET) {
+		Com_Printf("Couldn't resolve cl_masterServer2 %s\n", host);
+		return;
+	}
+	netadr_t master = { NA_IP };
+	memcpy(master.ip, h->h_addr_list[0], 4);
+	master.port = htons((u_short)port);
+	Com_Printf("Requesting servers from %s...\n", host);
+	NET_OutOfBandPrint(sock, master, query);
+}
+
+// Time of day in front of chat messages (cg_chattime), in the chat area and the console alike.
+static const char* __cdecl CL_ChatTime(const char* cmd) {
+	static char out[1100]; // a server command is at most 1024
+	static cvar_t* cg_chattime;
+	if (!cg_chattime)
+		cg_chattime = Cvar_Get("cg_chattime", "1", CVAR_ARCHIVE);
+	if (!cg_chattime->integer)
+		return cmd;
+	SYSTEMTIME now;
+	GetLocalTime(&now);
+	char time[16];
+	_snprintf(time, sizeof(time), "^7[%02d:%02d]", now.wHour, now.wMinute);
+	time[sizeof(time) - 1] = 0;
+	return Com_AddChatTime(cmd, time, out, sizeof(out));
+}
+
+// CL_GetServerCommand: Cmd_TokenizeString(command in eax, one stack arg) before cgame reads it
+__declspec(naked) void CL_TokenizeServerCommandStub() {
+	__asm {
+		push eax
+		call CL_ChatTime
+		add esp, 4
+		mov ecx, 0x42A700 // Cmd_TokenizeString
+		jmp ecx
+	}
+}

@@ -37,11 +37,15 @@ bool find_cod_version();
 void patch_opcode_loadlibrary();
 void Sys_Unload();
 
-// cl_main.cpp (the stubs are naked: only for __call)
+// cl_main.cpp, cl_net.cpp (the stubs are naked: only for __call)
 void CL_Init();
 void CL_FrameStub();
 void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
+void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query);
+
+// cl_console.cpp
+void Con_LoadHistory();
 void Con_SaveHistory();
 
 // cgame.cpp, ui.cpp: called with the base of the official DLL once it is loaded
