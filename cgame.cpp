@@ -4,11 +4,8 @@
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")
 
-extern pmove_t* pm;
-
 #define PMF_JUMPING 0x2000
 #define JUMP_LAND_SLOWDOWN_TIME 1800
-#define VectorScale( v, s, o )      ( ( o )[0] = ( v )[0] * ( s ),( o )[1] = ( v )[1] * ( s ),( o )[2] = ( v )[2] * ( s ) )
 
 
 DWORD cgame_mp;

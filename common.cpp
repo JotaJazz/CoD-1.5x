@@ -5,25 +5,6 @@ Com_Printf_t Com_Printf = (Com_Printf_t)0x437C00;
 Com_Error_t Com_Error = (Com_Error_t)0x437F70;
 Cmd_AddCommand_t Cmd_AddCommand = (Cmd_AddCommand_t)0x42A870;
 
-int Q_vsnprintf(char *dest, int size, const char *fmt, va_list argptr) {
-	int ret;
-
-#ifdef _WIN32
-#undef _vsnprintf
-	ret = _vsnprintf(dest, size - 1, fmt, argptr);
-#define _vsnprintf  use_idStr_vsnPrintf
-#else
-#undef vsnprintf
-	ret = vsnprintf(dest, size, fmt, argptr);
-#define vsnprintf   use_idStr_vsnPrintf
-#endif
-	dest[size - 1] = '\0';
-	if (ret < 0 || ret >= size) {
-		return -1;
-	}
-	return ret;
-}
-
 char *va(char *format, ...) {
 	va_list argptr;
 #define MAX_VA_STRING   32000

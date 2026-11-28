@@ -1,5 +1,4 @@
 #include "shared.h"
-#include "gl/gl.h"
 #pragma comment(lib, "libs/detours/detours.lib")
 #include "libs/detours/detours.h"
 

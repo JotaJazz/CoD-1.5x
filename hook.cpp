@@ -1,4 +1,3 @@
-#include "stdafx.h"
 #include "shared.h"
 #include "client.h"
 #include "version.h"

@@ -33,7 +33,7 @@ void Discord_StatusIdle() {
 }
 
 void Discord_StatusPlaying() {
-	char* info = clc_stringData + clc_stringOffsets[0];
+	char* info = cs0;
 
 	char* hostname_p = Info_ValueForKey(info, "sv_hostname");
 	char hostname[64] = { 0 };

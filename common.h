@@ -3,8 +3,6 @@
 #include "stdafx.h"
 #include <WinSock2.h>
 
-#define MAX_MSGLEN 16384       // max length of a message, which may     
-
 typedef enum {
 	NA_BOT,
 	NA_BAD,                 // an address lookup failed
@@ -14,11 +12,6 @@ typedef enum {
 	NA_IPX,
 	NA_BROADCAST_IPX
 } netadrtype_t;
-
-typedef enum {
-	NS_CLIENT,
-	NS_SERVER
-} netsrc_t;
 
 typedef struct {
 	netadrtype_t type;
@@ -56,5 +49,3 @@ typedef void(*Cmd_AddCommand_t)(const char*, xfunc);
 extern Cmd_AddCommand_t Cmd_AddCommand;
 
 char * va(char *format, ...);
-
-int Q_vsnprintf(char *dest, int size, const char *fmt, va_list argptr);

@@ -1,8 +1,4 @@
 #include "shared.h"
-#include "Commctrl.h"
-#include "ShlObj.h"
-#include "Shlwapi.h"
-#include "Shellapi.h"
 
 static int(__stdcall *main)(HINSTANCE, HINSTANCE, LPSTR, int) = (int(__stdcall*)(HINSTANCE, HINSTANCE, LPSTR, int))0x4694B0;
 
