@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>A client-side upgrade for Call of Duty (2003) multiplayer 1.5</b><br>
-  Native widescreen resolutions, Hor+ FOV, raw mouse input, safer server downloads.<br>
+  Native widescreen resolutions, Hor+ FOV, raw mouse input, working brightness in borderless,<br>
+  safer and HTTPS server downloads, updates from the main menu.<br>
   No patched game executable: drop in one DLL.
 </p>
 
@@ -31,6 +32,7 @@
 | **Widescreen menus** | The menus get the same fix: buttons, text and cursor keep 4:3 proportions, backgrounds still fill the screen. `ui_widescreen 0` for the stock behaviour. And a little "CoD still rocks!" in the bottom-left corner. |
 | **Correct refresh rate** | In fullscreen the game could fall back to 60 Hz on a 75/144 Hz monitor. Native modes now use your desktop refresh rate. |
 | **Fixed borderless mode** | `r_borderless 1` rendered at an unrelated size inside a fullscreen window; it now renders at native resolution. Also fixed a memory corruption bug in the command. |
+| **Brightness in borderless** | `r_gamma` is kept: in borderless something in Windows resets it a second after the game sets it, so the brightness slider did nothing. The desktop gets its own brightness back on alt-tab, on exit and after a crash. `r_ignorehwgamma 1` turns it off. |
 | **High-DPI aware** | Correct native resolution and a sharp window with Windows scaling at 125% / 150%. |
 
 ### 🖱️ Input
@@ -41,24 +43,23 @@
 ### 💬 Quality of life
 | | |
 |---|---|
+| **Update from the game** | At startup the client asks GitHub for the latest release; when there is a newer one, the main menu offers it in a popup (and an Auto-Update button). **Yes** downloads it, checks the DLL against the SHA-256 in the release notes and restarts the game into it. `/update` in the console does the same; during a match it installs without restarting. `cl_updatecheck 0` disables the check. |
+| **HTTPS server downloads** | Servers with `sv_wwwDownload` can use `https://` addresses, and `http://` ones that redirect to it; the game's own HTTP library only knows plain HTTP. Files are checked (pk3, size) before they are used, and if the web download fails the game goes on with the normal one. `ftp://` and addresses with a user and password use the normal download. |
 | **Backup master server** | The server list also asks a second master (`cl_masterServer2`, default `master.cod.pm`), so it keeps working if Activision's master goes down. Duplicates are merged. Set it to `""` to only use Activision's. |
 | **Chat time** | Chat messages show the time they arrived, `[21:05] Player: gg`, on screen and in the console. `cg_chattime 0` to hide it. |
 | **Console history is kept** | Up/down arrow history survives restarts (`Main\console_history.txt`, saved on quit). Lines with `rcon` or `password` are never saved. |
+| **Console Tab** | Lists cvars with their value (and default when it differs; passwords are never shown). When nothing starts with the text, what contains it is listed: `fov` + Tab shows `cg_fov`. |
+| **Favorites fix** | With 128 favorites, the maximum, the game lost all of them on the next start. |
 
 ### 🛡️ Safety & stability
 | | |
 |---|---|
 | **Blocks unofficial game DLLs** | The engine extracts `cgame`/`ui`/`game` DLLs from the highest-priority pk3, which can be one a server made you download, and loading a DLL runs its code. Only the official 1.5 DLLs are loaded now (SHA-256 checked *before* loading). `cl_allowCustomDlls 1` to allow others. |
 | **Safe server downloads** | The game saves each download under the name the server sends, without checking for `..`, so a server could write files outside `Main`. Only `folder/name.pk3` names are accepted now; anything else disconnects with an error. |
-| **HTTPS server downloads** | Servers with `sv_wwwDownload` can use `https://` addresses, and `http://` ones that redirect to it; the game's own HTTP library only knows plain HTTP. Files are checked (pk3, size) before they are used, and if the web download fails the game goes on with the normal one. `ftp://` and addresses with a user and password use the normal download. |
-| **Brightness in borderless** | `r_gamma` is kept: in borderless something in Windows resets it a second after the game sets it, so the brightness slider did nothing. The desktop gets its own brightness back on alt-tab, on exit and after a crash. `r_ignorehwgamma 1` turns it off. |
-| **Console Tab** | Lists cvars with their value (and default when it differs; passwords are never shown). When nothing starts with the text, what contains it is listed: `fov` + Tab shows `cg_fov`. |
-| **Favorites fix** | With 128 favorites, the maximum, the game lost all of them on the next start. |
 | **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 exe and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
 | **Crash reports** | If the game crashes, a report and a small memory dump are saved in `crashes\` next to the game and a message shows where. Attach them to an [issue](https://github.com/JotaJazz/CoD-1.5x/issues). Nothing is uploaded. |
-| **Update from the game** | At startup the client asks GitHub for the latest release; when there is a newer one, the main menu offers it in a popup (and an Auto-Update button). **Yes** downloads it, checks the DLL against the SHA-256 in the release notes and restarts the game into it. `/update` in the console does the same; during a match it installs without restarting. `cl_updatecheck 0` disables the check. |
-| **Leaner** | ~440 lines of dead code removed, including a string compare that ran on every audio call. |
+| **Leaner** | Unused code from the original client removed, including a string compare that ran on every audio call. |
 
 ### 📦 Install without patching the game
 The original release shipped a modified `CoDMP.exe`. This fork installs as `mss32.dll` next to the **unmodified** game, the same approach used by [CoD2x](https://github.com/callofduty2x/CoD2x). `CoDSP.exe` and the United Offensive exes keep working untouched.
@@ -110,6 +111,8 @@ Rename `mss32.dll` to `mss32_original.dll`, then copy `cod15x.dll` into the fold
 | `/update` | | Download and install the latest release. Restarts the game from the main menu; during a match it is used after a restart. |
 | `m_rawinput` | `1` | Raw mouse input. `0` = Windows cursor (pointer speed and acceleration apply). |
 | `r_borderless` | `0` | `1` = borderless window at native resolution. |
+| `r_gamma` | `1` | Brightness, in borderless too. `r_ignorehwgamma 1` leaves the brightness of the monitor alone. |
+| `cl_wwwDownload` | `1` | Server downloads over HTTP/HTTPS when the server offers them. `0` = always from the game server. |
 | `cg_xui_fps` | `1` | FPS counter; position with `cg_xui_fps_x` / `cg_xui_fps_y`. |
 | `cl_allowCustomDlls` | `0` | `1` = allow non-official cgame/ui/game DLLs. Only for servers you trust. |
 | `r_displayRefresh` | auto | Set it yourself to force a refresh rate. |
@@ -132,7 +135,7 @@ Visual Studio 2019 or newer with the **Desktop development with C++** workload (
 MSBuild cod5x.vcxproj /p:Configuration=Release /p:Platform=Win32
 ```
 
-Output: `Release/mss32.dll` (shipped as `cod15x.dll` in the release zip, see `install.bat`).
+The sources are in `src/`. Output: `Release/mss32.dll` (shipped as `cod15x.dll` in the release zip, see `install.bat`).
 
 Tests: `tests\run_tests.bat` from a Visual Studio x86 developer prompt. Every push is built and tested by GitHub Actions; pushing a `vNNNN` tag that matches `src/version.h` creates a draft release with the zip. Old installs with a patched `CoDMP.exe` importing `cod5x.dll` still work if the file is named `cod5x.dll`.
 
