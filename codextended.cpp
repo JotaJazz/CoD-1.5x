@@ -5,7 +5,7 @@
 
 // Message boxes must not run under the loader lock (DllMain): a thread waits for it to be released.
 static DWORD WINAPI UnsupportedVersionBox(LPVOID) {
-	MsgBox("CoD 1.5x needs Call of Duty multiplayer 1.5. The game will run without the 1.5x features.");
+	MessageBoxA(NULL, "CoD 1.5x needs Call of Duty multiplayer 1.5. The game will run without the 1.5x features.", __TITLE, MB_OK | MB_ICONINFORMATION);
 	return 0;
 }
 

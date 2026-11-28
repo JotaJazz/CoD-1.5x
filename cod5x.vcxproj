@@ -175,13 +175,9 @@
     <ClCompile Include="shared.cpp" />
     <ClCompile Include="render.cpp" />
     <ClCompile Include="ui.cpp" />
-    <ClCompile Include="stdafx.cpp" />
     <ClCompile Include="update.cpp" />
     <ClCompile Include="win_authority.cpp" />
     <ClCompile Include="win_main.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <Image Include="cod.bmp" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="libs/detours/detours.lib" />

@@ -37,13 +37,13 @@ static bool IsAllowedGameDll(const char* path) {
 
 HMODULE(WINAPI *orig_LoadLibraryA)(LPCSTR lpFileName);
 HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
-	if (lpFileName && codversion == COD_5 && strstr(lpFileName, "_mp_x86.dll") && !IsAllowedGameDll(lpFileName)) {
+	if (lpFileName && strstr(lpFileName, "_mp_x86.dll") && !IsAllowedGameDll(lpFileName)) {
 		SetLastError(ERROR_ACCESS_DENIED);
 		return NULL;
 	}
 
 	HMODULE hModule = orig_LoadLibraryA(lpFileName);
-	if (!hModule || codversion != COD_5)
+	if (!hModule)
 		return hModule;
 
 	DWORD pBase = (DWORD)hModule;

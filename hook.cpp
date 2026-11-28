@@ -32,8 +32,6 @@ void apply_hooks() {
 	}
 
 	patch_opcode_loadlibrary();
-	
-	if (codversion != COD_5) return;
 
 	PATCH_PUSH_STRING_PTR_VALUE(0x4EEC9D, "Call of Duty 1.5x Multiplayer");
 	PATCH_PUSH_STRING_PTR_VALUE(0x439F14, "1.5x " BUILD);
@@ -69,6 +67,4 @@ void apply_hooks() {
 	__nop(0x418943, 6); //remove flickering when loading into a map.
 
 	__jmp(0x466E07, (int)IN_MouseMove); // IN_Frame tail call
-
-
 }

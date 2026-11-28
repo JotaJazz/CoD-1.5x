@@ -27,8 +27,6 @@
 #define CVAR_SERVERINFO_NOUPDATE        8192    // gordon: WONT automatically send this to clients, but server browsers will see it
 
 
-#define MAX_STRING_CHARS    1024    // max length of a string passed to Cmd_TokenizeString
-
 #define BIG_INFO_STRING     8192    // used for system info key only
 #define BIG_INFO_KEY        8192
 #define BIG_INFO_VALUE      8192

@@ -21,23 +21,3 @@
 typedef unsigned char byte;
 
 #define DLL_EXPORT __declspec(dllexport)
-
-static void MsgBox(const char *msg) {
-	MessageBoxA(NULL, msg, __TITLE, MB_OK | MB_ICONINFORMATION);
-}
-
-typedef enum {
-	COD_UNKNOWN,
-	COD_5,
-} cod_v;
-
-extern int codversion;
-
-static bool is_addr_safe(size_t addr) {
-	__try {
-		*(unsigned char*)(addr);
-	} __except (1) {
-		return false;
-	}
-	return true;
-}
