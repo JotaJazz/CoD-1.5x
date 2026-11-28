@@ -4,10 +4,10 @@ setlocal
 cd /d "%~dp0"
 set CLFLAGS=/nologo /EHsc /W3 /D_CRT_SECURE_NO_WARNINGS
 
-cl %CLFLAGS% unit_test.cpp ..\sha256.cpp ..\fov.cpp ..\names.cpp ..\update.cpp >build.log 2>&1 || (type build.log & exit /b 1)
+cl %CLFLAGS% unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp >build.log 2>&1 || (type build.log & exit /b 1)
 unit_test.exe || (echo unit_test FAILED & exit /b 1)
 
-cl %CLFLAGS% crash_test.cpp ..\crash.cpp >build.log 2>&1 || (type build.log & exit /b 1)
+cl %CLFLAGS% crash_test.cpp ..\src\crash.cpp >build.log 2>&1 || (type build.log & exit /b 1)
 if exist crashes rmdir /s /q crashes
 crash_test.exe
 if not exist crashes\crash-*.txt (echo crash_test FAILED: no report & exit /b 1)

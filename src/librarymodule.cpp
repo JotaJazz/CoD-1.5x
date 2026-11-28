@@ -1,6 +1,6 @@
 #include "client.h"
 #pragma comment(lib, "libs/detours/detours.lib")
-#include "libs/detours/detours.h"
+#include "../libs/detours/detours.h"
 
 // Our cgame/ui patches use fixed addresses of the official 1.5 DLLs (pakb.pk3). Servers can ship
 // other builds, so identify the loaded image by its PE header before touching it.

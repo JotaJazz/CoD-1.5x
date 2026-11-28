@@ -130,7 +130,7 @@ MSBuild cod5x.vcxproj /p:Configuration=Release /p:Platform=Win32
 
 Output: `Release/mss32.dll` (shipped as `cod15x.dll` in the release zip, see `install.bat`).
 
-Tests: `tests\run_tests.bat` from a Visual Studio x86 developer prompt. Every push is built and tested by GitHub Actions; pushing a `vNNNN` tag that matches `version.h` creates a draft release with the zip. Old installs with a patched `CoDMP.exe` importing `cod5x.dll` still work if the file is named `cod5x.dll`.
+Tests: `tests\run_tests.bat` from a Visual Studio x86 developer prompt. Every push is built and tested by GitHub Actions; pushing a `vNNNN` tag that matches `src/version.h` creates a draft release with the zip. Old installs with a patched `CoDMP.exe` importing `cod5x.dll` still work if the file is named `cod5x.dll`.
 
 ## 🙏 Credits
 

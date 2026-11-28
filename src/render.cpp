@@ -1,6 +1,6 @@
 #include "client.h"
 #include "render.h"
-#include "libs/detours/detours.h"
+#include "../libs/detours/detours.h"
 
 SCR_DrawString_t SCR_DrawString = (SCR_DrawString_t)0x4E3F00;
 RE_SetColor_t RE_SetColor = (RE_SetColor_t)0x4EA700;

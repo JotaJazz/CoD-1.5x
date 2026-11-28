@@ -27,9 +27,9 @@ jobs:
         id: package
         shell: pwsh
         run: |
-          $build = (Select-String -Path version.h -Pattern 'BUILDNUMBER (\d+)').Matches[0].Groups[1].Value
+          $build = (Select-String -Path src/version.h -Pattern 'BUILDNUMBER (\d+)').Matches[0].Groups[1].Value
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$build") {
-            throw "Tag $env:GITHUB_REF_NAME does not match version.h build $build"
+            throw "Tag $env:GITHUB_REF_NAME does not match src/version.h build $build"
           }
           New-Item -ItemType Directory dist | Out-Null
           Copy-Item Release\mss32.dll dist\cod15x.dll

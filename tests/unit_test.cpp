@@ -1,11 +1,11 @@
 // Unit tests for the pure parts of the DLL. Build from a VS x86 prompt in this folder:
-//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\sha256.cpp ..\fov.cpp ..\names.cpp ..\update.cpp && unit_test.exe
+//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp && unit_test.exe
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include <assert.h>
-#include "../util.h"
+#include "../src/util.h"
 
 static float VerticalFov(float fovX, float aspect) { // stock cgame formula: fov_y from fov_x
 	return atanf(tanf(fovX * 3.14159265f / 360.0f) / aspect) * 360.0f / 3.14159265f;
