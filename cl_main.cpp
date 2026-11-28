@@ -1,4 +1,3 @@
-#include "shared.h"
 #include "client.h"
 #include "version.h"
 
@@ -23,14 +22,12 @@ void CL_Frame(int msec) {
 
 	if (!cl_running->integer) return;
 	
-	void CL_DiscordFrame();
 	CL_DiscordFrame();
 
 	CL_FOVLimit();
 
 	// update check result (update.cpp): show it in the version text of the menus, once
 	static bool updateAnnounced;
-	int Update_LatestBuild();
 	int latest = Update_LatestBuild();
 	if (!updateAnnounced && latest > BUILDNUMBER) {
 		updateAnnounced = true;
@@ -39,7 +36,6 @@ void CL_Frame(int msec) {
 	}
 
 	const char* updateMessage;
-	int Update_Status(const char** message);
 	switch (Update_Status(&updateMessage)) {
 	case 2:
 		Com_Printf("^2%s\n", updateMessage);
@@ -66,7 +62,6 @@ void __declspec(naked) CL_FrameStub()
 // CL_NextDownload -> CL_BeginDownload(localName in eax, remoteName on the stack): the local name comes
 // from the server and decides where the file is written. Drop the connection instead of writing outside.
 static void __cdecl CL_CheckDownloadName(const char* localName) {
-	bool Com_IsSafeDownloadName(const char* name);
 	if (!Com_IsSafeDownloadName(localName))
 		Com_Error(ERR_DROP, "Server tried to download a file with an unsafe name:\n%.100s", localName ? localName : "");
 }
@@ -92,7 +87,6 @@ static void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query)
 	NET_OutOfBandPrint(sock, adr, query); // the engine passes the query as the format, keep that
 
 	char host[256];
-	int Com_ParseHostPort(const char* address, char* host, int hostSize, int defaultPort);
 	int port = Com_ParseHostPort(Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE)->string, host, sizeof(host), 20510);
 	if (!port)
 		return;
@@ -121,7 +115,6 @@ static const char* __cdecl CL_ChatTime(const char* cmd) {
 	char time[16];
 	_snprintf(time, sizeof(time), "^7[%02d:%02d]", now.wHour, now.wMinute);
 	time[sizeof(time) - 1] = 0;
-	const char* Com_AddChatTime(const char* cmd, const char* time, char* out, int size);
 	return Com_AddChatTime(cmd, time, out, sizeof(out));
 }
 
@@ -153,7 +146,6 @@ static void Con_HistoryPath(char* path, int size) {
 }
 
 void Con_SaveHistory() {
-	bool Con_IsSavedHistoryLine(const char* line);
 	char path[MAX_PATH];
 	Con_HistoryPath(path, sizeof(path));
 	FILE* f = fopen(path, "w");
@@ -195,8 +187,6 @@ static void Con_LoadHistory() {
 }
 
 void Cmd_Update() {
-	bool Update_Install();
-	int Update_LatestBuild();
 	if (Update_Install())
 		Com_Printf("Downloading CoD 1.5x %d...\n", Update_LatestBuild());
 	else if (Update_LatestBuild() > BUILDNUMBER)
@@ -236,9 +226,7 @@ void CL_Init(void) {
 	Cvar_Get("cl_allowCustomDlls", "0", CVAR_ARCHIVE); // see librarymodule.cpp
 	Cvar_Get("r_borderless", "0", CVAR_ARCHIVE); // read by R_Init on the next start
 	Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE); // see CL_RequestServers
-	extern cvar_t* cg_widescreenhud;
 	cg_widescreenhud = Cvar_Get("cg_widescreenhud", "1", CVAR_ARCHIVE); // see hud.cpp
-	extern cvar_t* ui_widescreen;
 	ui_widescreen = Cvar_Get("ui_widescreen", "1", CVAR_ARCHIVE);
 
 	Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
@@ -261,7 +249,6 @@ void CL_Init(void) {
 	if (!initOnce) {
 		initOnce = true;
 		Con_LoadHistory();
-		void Update_Cleanup();
 		Update_Cleanup();
 		__call(0x415175, (int)CL_RequestServers); // NET_OutOfBandPrint in CL_GlobalServers_f
 	}
@@ -269,7 +256,6 @@ void CL_Init(void) {
 	static bool updateStarted; // CL_Init runs again on some restarts
 	if (!updateStarted && Cvar_Get("cl_updatecheck", "1", CVAR_ARCHIVE)->integer) {
 		updateStarted = true;
-		void Update_Start();
 		Update_Start();
 	}
 }

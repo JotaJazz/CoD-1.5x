@@ -1,10 +1,7 @@
-#include "shared.h"
+#include "client.h"
 #include <WinSock2.h>
 #include <Shlwapi.h>
 #pragma comment(lib, "shlwapi.lib")
-
-void apply_hooks();
-bool find_cod_version();
 
 // Message boxes must not run under the loader lock (DllMain): a thread waits for it to be released.
 static DWORD WINAPI UnsupportedVersionBox(LPVOID) {

@@ -1,8 +1,7 @@
 // Crash handler test: crashes on purpose; run_tests.bat checks that crashes\crash-*.txt and .dmp appear.
 // Build: cl /EHsc /D_CRT_SECURE_NO_WARNINGS crash_test.cpp ..\crash.cpp
 #include <stdlib.h>
-
-void Crash_Init();
+#include "../util.h"
 
 int main() {
 	_putenv("COD15X_CRASH_NODIALOG=1");

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "util.h"
 
 // Hor+ FOV: fov is the horizontal FOV at 4:3. Wider screens keep the 4:3 vertical FOV and get a
 // wider horizontal one; 4:3 and narrower are unchanged. Pure math, tested in tests/unit_test.cpp.

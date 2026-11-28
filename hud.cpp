@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "client.h"
 
 // Widescreen HUD (cg_widescreenhud): cgame scales its 640x480 layout to the full screen width, so on
 // 16:9 every HUD image is stretched and text is drawn too big (its size follows the width). The
@@ -22,7 +22,6 @@ static float hudScale, hudCenter;
 static int hudWidth, hudHeight;
 
 static bool HUD_Active(cvar_t* enabled) {
-	float HudScale(int width, int height);
 	hudWidth = VID_WIDTH;
 	hudHeight = VID_HEIGHT;
 	hudScale = enabled && enabled->integer ? HudScale(hudWidth, hudHeight) : 1.0f;

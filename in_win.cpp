@@ -1,4 +1,3 @@
-#include "shared.h"
 #include "client.h"
 
 // Raw mouse input (m_rawinput 1): the stock client reads the Windows cursor (GetCursorPos), so

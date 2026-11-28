@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "util.h"
 #include "version.h"
 #pragma comment(lib, "winhttp.lib")
 
@@ -116,7 +117,6 @@ static bool Update_OwnPath(char* path, int size) {
 }
 
 static DWORD WINAPI Update_InstallThread(LPVOID) {
-	bool Sys_FileSha256(const char* path, char hex[65]);
 	int build = InterlockedCompareExchange(&latestBuild, 0, 0);
 	char self[MAX_PATH], fresh[MAX_PATH + 8], old[MAX_PATH + 8], hash[65];
 	if (!Update_OwnPath(self, sizeof(self)))

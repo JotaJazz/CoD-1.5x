@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <wincrypt.h>
 #include <stdio.h>
+#include "util.h"
 #pragma comment(lib, "advapi32.lib")
 
 // SHA-256 of a file as 64 lowercase hex chars; false if it can't be read.

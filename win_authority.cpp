@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "client.h"
 
 // CoDMP.exe 1.5 (retail or Steam): version string at a fixed .rdata address. CoDSP.exe and the
 // United Offensive exes, which also load us as mss32.dll, don't have it there.

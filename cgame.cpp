@@ -1,4 +1,3 @@
-#include "shared.h"
 #include "client.h"
 #include "render.h"
 #include <mmsystem.h>
@@ -176,7 +175,6 @@ float CG_GetFov_HorPlus() {
 	int width = *(int*)CGAME_OFF(0x3020D338), height = *(int*)CGAME_OFF(0x3020D33C); // cg.refdef
 	float aspect = height > 0 ? (float)width / height : 0;
 	if (aspect > 4.0f / 3.0f && Cvar_VariableIntegerValue("cg_widescreenfov")) {
-		float HorPlusFov(float fov, float aspect);
 		float widened = HorPlusFov(fov, aspect);
 		fovScale = widened / fov;
 		fov = widened;
@@ -235,7 +233,6 @@ void CG_Init(DWORD base) {
 	
 	__call(CGAME_OFF(0x3001617E), (int)CG_DrawFPS);
 
-	void HUD_InitCgame(DWORD base);
 	HUD_InitCgame(base); // widescreen HUD: projected points
 
 	Cvar_Get("cg_widescreenfov", "1", CVAR_ARCHIVE);

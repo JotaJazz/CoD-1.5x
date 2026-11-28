@@ -1,16 +1,13 @@
-#include "shared.h"
 #include "client.h"
 #include "version.h"
 
 void CleanupExit() {
-	void Con_SaveHistory();
 	Con_SaveHistory();
 
 	void(*o)();
 	*(UINT32*)&o = 0x40EF70;
 	o();
 
-	void Sys_Unload();
 	Sys_Unload();
 }
 
@@ -34,7 +31,6 @@ void apply_hooks() {
 		Main_UnprotectModule(hModule);
 	}
 
-	void patch_opcode_loadlibrary();
 	patch_opcode_loadlibrary();
 	
 	if (codversion != COD_5) return;
@@ -53,33 +49,25 @@ void apply_hooks() {
 
 	__call(0x4684C5, (int)CleanupExit);
 
-	int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow);
 	__call(0x560F99, (int)WinMain);
 
 	unlock_client_structure(); // make some client cls_ structure members writeable etc
 
-	void CL_FrameStub();
 	__call(0x43A6EF, (int)CL_FrameStub);
 
-	void HUD_Init();
 	HUD_Init(); // widescreen HUD, see hud.cpp
 
-	void CL_TokenizeServerCommandStub();
 	__call(0x4016E4, (int)CL_TokenizeServerCommandStub); // chat time, see CL_ChatTime
 
-	void CL_BeginDownloadStub();
 	__call(0x410E76, (int)CL_BeginDownloadStub); // only caller, in CL_NextDownload
 
-	void CL_Init();
 	__call(0x439FCA, (int)CL_Init);
 	__call(0x43A617, (int)CL_Init);
 
-	void R_Init();
 	__call(0x512042, (int)R_Init);
 
 	__nop(0x418943, 6); //remove flickering when loading into a map.
 
-	void IN_MouseMove();
 	__jmp(0x466E07, (int)IN_MouseMove); // IN_Frame tail call
 
 

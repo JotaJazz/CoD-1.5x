@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "client.h"
 #pragma comment(lib, "libs/detours/detours.lib")
 #include "libs/detours/detours.h"
 
@@ -24,7 +24,6 @@ static bool IsAllowedGameDll(const char* path) {
 		return true; // a missing file just fails to load
 
 	char hash[65];
-	bool Sys_FileSha256(const char* path, char hex[65]);
 	if (Sys_FileSha256(path, hash)) {
 		for (int i = 0; i < sizeof(official) / sizeof(official[0]); i++)
 			if (!strcmp(hash, official[i]))
@@ -48,7 +47,6 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 		return hModule;
 
 	DWORD pBase = (DWORD)hModule;
-	void Main_UnprotectModule(HMODULE hModule);
 
 	if (strstr(lpFileName, "ui_mp") || strstr(lpFileName, "userinterface")) { /* clients updated by server */
 		if (!IsOfficialModule(pBase, 1100126696, 0x226000)) {
@@ -56,7 +54,6 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 			return hModule;
 		}
 		Main_UnprotectModule(hModule);
-		void UI_Init(DWORD);
 		UI_Init(pBase);
 	}
 	else if (strstr(lpFileName, "cgame_mp")) {
@@ -66,7 +63,6 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 			return hModule;
 		}
 		Main_UnprotectModule(hModule);
-		void CG_Init(DWORD);
 		CG_Init(pBase);
 	}
 

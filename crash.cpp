@@ -3,6 +3,7 @@
 #include <intrin.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "util.h"
 #include "version.h"
 #pragma comment(lib, "dbghelp.lib")
 #pragma comment(lib, "shell32.lib")

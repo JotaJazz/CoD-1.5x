@@ -1,4 +1,3 @@
-#include "shared.h"
 #include "client.h"
 #include "render.h"
 #include "libs/detours/detours.h"
@@ -40,7 +39,6 @@ void R_Init(void) {
 		MoveWindow(*gameWindow, 0, 0, width, height, 0);
 	}
 
-	void IN_InitRawInput(HWND hWnd);
 	IN_InitRawInput(*gameWindow);
 }
 

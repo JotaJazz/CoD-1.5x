@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "client.h"
 
 DWORD uo_ui_mp;
 

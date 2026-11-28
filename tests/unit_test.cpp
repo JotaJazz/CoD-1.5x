@@ -4,19 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include <assert.h>
-
-bool Sys_FileSha256(const char* path, char hex[65]);
-float HorPlusFov(float fov, float aspect);
-float HudScale(int width, int height);
-char* Com_CleanHostname(char* hostname, int size, bool colors);
-char* Com_CleanMapname(char* mapname);
-const char* Com_GametypeName(char* gt, bool colors);
-int ParseLatestBuild(const char* json);
-bool ParseReleaseSha256(const char* json, char hex[65]);
-bool Com_IsSafeDownloadName(const char* name);
-const char* Com_AddChatTime(const char* cmd, const char* time, char* out, int size);
-bool Con_IsSavedHistoryLine(const char* line);
-int Com_ParseHostPort(const char* address, char* host, int hostSize, int defaultPort);
+#include "../util.h"
 
 static float VerticalFov(float fovX, float aspect) { // stock cgame formula: fov_y from fov_x
 	return atanf(tanf(fovX * 3.14159265f / 360.0f) / aspect) * 360.0f / 3.14159265f;

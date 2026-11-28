@@ -1,3 +1,7 @@
+#pragma once
+
+#include "shared.h"
+
 #define cls_realtime ((int*)0x15B8BC0) // 0x155F3E0)
 #define cls_state ((int*)0x15B8AA0)
 #define clc_stringData ((PCHAR)0x148FCBC)
@@ -24,3 +28,40 @@ static bool unlock_client_structure() {
 
 	return true;
 }
+
+// codextended.cpp, hook.cpp, win_authority.cpp, librarymodule.cpp, win_main.cpp
+void codextended();
+void apply_hooks();
+void Main_UnprotectModule(HMODULE hModule);
+bool find_cod_version();
+void patch_opcode_loadlibrary();
+void Sys_Unload();
+
+// cl_main.cpp (the stubs are naked: only for __call)
+void CL_Init();
+void CL_FrameStub();
+void CL_BeginDownloadStub();
+void CL_TokenizeServerCommandStub();
+void Con_SaveHistory();
+
+// cgame.cpp, ui.cpp: called with the base of the official DLL once it is loaded
+void CG_Init(DWORD base);
+void UI_Init(DWORD base);
+
+// hud.cpp
+extern cvar_t* cg_widescreenhud;
+extern cvar_t* ui_widescreen;
+void HUD_Init();
+void HUD_InitCgame(DWORD base);
+
+// render.cpp
+void R_Init();
+
+// in_win.cpp
+void IN_InitRawInput(HWND hWnd);
+void IN_MouseMove();
+
+// discord.cpp
+void CL_DiscordInitialize();
+void CL_DiscordFrame();
+void CL_DiscordShutdown();

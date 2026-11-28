@@ -229,6 +229,7 @@
     <ClInclude Include="render.h" />
     <ClInclude Include="shared.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="util.h" />
     <ClInclude Include="version.h" />
   </ItemGroup>
   <ItemGroup>

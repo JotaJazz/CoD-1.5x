@@ -1,4 +1,3 @@
-#include "shared.h"
 #include "client.h"
 #pragma comment(lib, "libs/discord/discord-rpc.lib")
 #include "libs/discord/discord_rpc.h"

@@ -1,4 +1,7 @@
+#pragma once
+
 #include "common.h"
+#include "util.h"
 
 #define CVAR_ARCHIVE        1   // set to cause it to be saved to vars.rc
 // used for system variables, not for player
@@ -267,12 +270,6 @@ extern DWORD cgame_mp;
 #define CGAME_OFF(x) (cgame_mp + (x - 0x30000000))
 
 
-
-char* Q_CleanStr(char* string, bool colors = false);
-
-char* Com_CleanHostname(char* hostname, int size, bool colors);
-char* Com_CleanMapname(char* mapname);
-const char* Com_GametypeName(char* gt, bool colors = false);
 bool GetDesktopResolution(int* pHorizontal, int* pVertical);
 
 #define PATCH_PUSH_STRING_PTR_VALUE(offset, new_str) \
