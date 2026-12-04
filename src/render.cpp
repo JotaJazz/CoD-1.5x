@@ -27,7 +27,7 @@ void R_Init(void) {
 		refreshSetByUs = false;
 	}
 
-	void(*oR_Init)() = (void(*)())0x4BF480;
+	void(*oR_Init)() = (void(*)())MPSP(0x4BF480, 0x4A8CE0);
 	oR_Init();
 
 	if (Cvar_VariableIntegerValue("r_borderless")) {
@@ -70,7 +70,7 @@ static __declspec(naked) void SEH_StringEd_GetString_Stub() {
 
 static void R_PatchNativeMode() {
 	struct vidmode_t { const char* description; int width, height; float pixelAspect; };
-	vidmode_t* modes = (vidmode_t*)0x5B21C0;
+	vidmode_t* modes = (vidmode_t*)MPSP(0x5B21C0, 0x564A28);
 
 	int width, height;
 	if (!GetDesktopResolution(&width, &height))
@@ -86,7 +86,7 @@ static void R_PatchNativeMode() {
 	_snprintf(nativeModeLabel, sizeof(nativeModeLabel) - 1, "%dx%d", width, height);
 
 	if (!orig_SEH_StringEd_GetString)
-		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)0x4B1590, (PBYTE)SEH_StringEd_GetString_Stub);
+		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)MPSP(0x4B1590, 0x4A1300), (PBYTE)SEH_StringEd_GetString_Stub);
 }
 
 // r_gamma: the engine sets the gamma ramp of the monitor when the renderer starts, but in borderless

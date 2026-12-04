@@ -62,7 +62,10 @@
 | **Leaner** | Unused code from the original client removed, including a string compare that ran on every audio call. |
 
 ### 📦 Install without patching the game
-The original release shipped a modified `CoDMP.exe`. This fork installs as `mss32.dll` next to the **unmodified** game, the same approach used by [CoD2x](https://github.com/callofduty2x/CoD2x). `CoDSP.exe` and the United Offensive exes keep working untouched.
+The original release shipped a modified `CoDMP.exe`. This fork installs as `mss32.dll` next to the **unmodified** game, the same approach used by [CoD2x](https://github.com/callofduty2x/CoD2x). The United Offensive exes keep working untouched.
+
+### 🎯 Singleplayer
+`CoDSP.exe` (1.3, retail or Steam) also gets the native resolution and desktop refresh rate, raw mouse input (`m_rawinput`) and High-DPI awareness. The rest of the features are multiplayer only.
 
 ### 🎮 Kept from CoDExtended 1.5x
 - FPS counter (`cg_xui_fps`, `cg_xui_fps_x`, `cg_xui_fps_y`)

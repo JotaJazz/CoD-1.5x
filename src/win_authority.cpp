@@ -14,3 +14,8 @@ static bool is_addr_safe(size_t addr) {
 bool find_cod_version() {
 	return is_addr_safe(0x5A60D0) && !strcmp((char*)0x5A60D0, "1.5");
 }
+
+// CoDSP.exe 1.3, the singleplayer exe of a 1.5 install: "COD" "1.3" "win-x86" in .rdata
+bool find_cod_sp_version() {
+	return is_addr_safe(0x5565A8) && !memcmp((char*)0x5565A8, "COD\0" "1.3\0" "win-x86", 16);
+}

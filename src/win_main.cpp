@@ -1,6 +1,6 @@
 #include "client.h"
 
-static int(__stdcall *main)(HINSTANCE, HINSTANCE, LPSTR, int) = (int(__stdcall*)(HINSTANCE, HINSTANCE, LPSTR, int))0x4694B0;
+typedef int(__stdcall* WinMain_t)(HINSTANCE, HINSTANCE, LPSTR, int);
 
 extern "C" bool bClosing = false;
 
@@ -21,7 +21,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	SetProcessDPIAware(); // otherwise Windows bitmap-scales the game window above 100% scaling
 
-	CL_DiscordInitialize();
+	if (!cod_sp)
+		CL_DiscordInitialize();
 
+	WinMain_t main = (WinMain_t)MPSP(0x4694B0, 0x452D60);
 	return main(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
 }

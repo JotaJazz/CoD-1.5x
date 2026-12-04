@@ -9,11 +9,18 @@ static DWORD WINAPI UnsupportedVersionBox(LPVOID) {
 	return 0;
 }
 
+bool cod_sp;
+
 void codextended() {
 	srand(time(NULL));
 
-	// All hooks use fixed CoDMP 1.5 addresses. As mss32.dll we are also loaded by CoDSP.exe and the
-	// United Offensive exes: there we stay a plain Miles proxy, without patches or messages.
+	// All hooks use fixed CoDMP 1.5 addresses, a few also have CoDSP 1.3 ones. As mss32.dll we are also
+	// loaded by the United Offensive exes: there we stay a plain Miles proxy, without patches or messages.
+	if (find_cod_sp_version()) {
+		cod_sp = true;
+		apply_hooks_sp();
+		return;
+	}
 	if (!find_cod_version()) {
 		char exe[MAX_PATH];
 		GetModuleFileNameA(NULL, exe, sizeof(exe));

@@ -16,11 +16,17 @@
 
 #define cs0 (clc_stringData + clc_stringOffsets[0])
 #define cs1 (clc_stringData + clc_stringOffsets[1])
-#define gameWindow ((HWND*)0x1999D68)
+// CoDSP.exe 1.3 gets a few of the hooks (native resolution, raw mouse, DPI): same code, other addresses
+extern bool cod_sp;
+#define MPSP(mp, sp) (cod_sp ? (sp) : (mp))
+
+#define gameWindow ((HWND*)MPSP(0x1999D68, 0x15342C8))
 
 // codextended.cpp, hook.cpp, win_authority.cpp, librarymodule.cpp, win_main.cpp
 void codextended();
 void apply_hooks();
+void apply_hooks_sp();
+bool find_cod_sp_version();
 void Main_UnprotectModule(HMODULE hModule);
 bool find_cod_version();
 void patch_opcode_loadlibrary();
