@@ -94,12 +94,33 @@ void apply_hooks() {
 	__jmp(0x466E07, (int)IN_MouseMove); // IN_Frame tail call
 }
 
-// CoDSP.exe 1.3: native resolution and refresh rate, raw mouse input, DPI awareness.
+// SCR_DrawScreen fills a screen wider than 4:3 with black (skipped in state 2). The fill is queued while
+// cinematic frames are drawn at once, so it covered the video: skip it in state 3 (cinematic) too.
+static __declspec(naked) void SCR_WideFill_Stub() {
+	__asm {
+		cmp eax, 2 // cls.state
+		je skip
+		cmp eax, 3
+		je skip
+		push 0x410424
+		ret
+	skip:
+		push 0x410487
+		ret
+	}
+}
+
+// CoDSP.exe 1.3: black cinematics on wide screens, alt tab, native resolution and refresh rate, raw mouse input, DPI awareness.
 // Addresses found by matching the CoDMP functions byte for byte (they are the same code).
 void apply_hooks_sp() {
 	Cvar_Get = (Cvar_Get_t)0x4319F0;
 	Cvar_Set = (Cvar_Set_t)0x431CF0;
 	Cvar_FindVar = (Cvar_FindVar_t)0x431920;
+
+	XUNLOCK((void*)0x4FD8E1, 1); // alt tab, as in apply_hooks
+	memset((void*)0x4FD8E1, 0x00, 1);
+
+	__jmp(0x41041F, (int)SCR_WideFill_Stub);
 
 	__call(0x51DEC8, (int)WinMain);
 	__call(0x4F8AD2, (int)R_Init);

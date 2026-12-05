@@ -57,6 +57,7 @@ static void Sys_QueueMouseEvent(int deltaX, int deltaY) {
 }
 
 void IN_MouseMove() {
+	R_GammaFrame(); // once per frame (IN_Frame), in MP and SP
 	if (!m_rawinput || !m_rawinput->integer || !origWndProc) {
 		rawDx = rawDy = 0;
 		void(*IN_Win32MouseMove)() = (void(*)())MPSP(0x466B70, 0x450640);

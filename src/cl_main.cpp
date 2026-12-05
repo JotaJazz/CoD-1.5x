@@ -25,7 +25,6 @@ void CL_Frame(int msec) {
 	CL_FOVLimit();
 	CL_UpdateFrame();
 	CL_DownloadFrame();
-	R_GammaFrame();
 }
 
 UINT_PTR pcl_frame = (UINT_PTR)0x412710;
