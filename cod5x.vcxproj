@@ -175,6 +175,7 @@
     <ClCompile Include="src\librarymodule.cpp" />
     <ClCompile Include="src\mss32.cpp" />
     <ClCompile Include="src\shared.cpp" />
+    <ClCompile Include="src\sp_launch.cpp" />
     <ClCompile Include="src\render.cpp" />
     <ClCompile Include="src\ui.cpp" />
     <ClCompile Include="src\update.cpp" />

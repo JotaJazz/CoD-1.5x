@@ -17,6 +17,8 @@ void codextended() {
 	// All hooks use fixed CoDMP 1.5 addresses, a few also have CoDSP 1.3 ones. As mss32.dll we are also
 	// loaded by the United Offensive exes: there we stay a plain Miles proxy, without patches or messages.
 	if (find_cod_sp_version()) {
+		if (SP_LaunchMultiplayer()) // Steam's CoDSP.exe asked to join a server: CoDMP.exe takes over
+			return;
 		cod_sp = true;
 		apply_hooks_sp();
 		return;

@@ -41,5 +41,9 @@ bool Download_Start(const char* url, const char* target, int expected);
 int Download_Status(int* received, const char** error);
 void Download_Cancel();
 
+// sp_launch.cpp
+bool SP_MultiplayerCommandLine(const char* cmdline, const char* mpExe, char* out, int size);
+bool SP_LaunchMultiplayer();
+
 // crash.cpp
 void Crash_Init();

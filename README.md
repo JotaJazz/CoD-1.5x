@@ -67,6 +67,8 @@ The original release shipped a modified `CoDMP.exe`. This fork installs as `mss3
 ### 🎯 Singleplayer
 `CoDSP.exe` (1.3, retail or Steam) also gets the native resolution and desktop refresh rate, raw mouse input (`m_rawinput`), High-DPI awareness, cinematics on wide screens, working Alt+Tab and a brightness (`r_gamma`) that applies on Windows 10/11. The rest of the features are multiplayer only.
 
+**Join from a server browser with Steam.** Steam's Call of Duty starts `CoDSP.exe` from the command line, and its DRM closes a `CoDMP.exe` that Steam did not start ("Failed to find Steam."). When `CoDSP.exe` gets `+connect` (`steam -applaunch 2620 +connect host:port`), it starts `CoDMP.exe` with the same arguments and waits, without a window, until it quits.
+
 ### 🎮 Kept from CoDExtended 1.5x
 - FPS counter (`cg_xui_fps`, `cg_xui_fps_x`, `cg_xui_fps_y`)
 - Discord Rich Presence (server, map, gametype, players), now with a logo

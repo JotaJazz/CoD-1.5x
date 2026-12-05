@@ -1,5 +1,5 @@
 // Unit tests for the pure parts of the DLL. Build from a VS x86 prompt in this folder:
-//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp ..\src\download.cpp && unit_test.exe
+//   cl /EHsc /D_CRT_SECURE_NO_WARNINGS unit_test.cpp ..\src\sha256.cpp ..\src\fov.cpp ..\src\names.cpp ..\src\update.cpp ..\src\download.cpp ..\src\sp_launch.cpp && unit_test.exe
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -124,6 +124,19 @@ int main(int argc, char** argv) {
 	assert(!ParseReleaseSha256("{\"body\":\"SHA-256 `abc`\"}", sha) && !ParseReleaseSha256("{\"body\":\"no hash\"}", sha));
 	assert(!ParseReleaseSha256("SHA-256 ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab", sha)); // 66 hex
 	assert(!ParseReleaseSha256(NULL, sha));
+
+	char mpcmd[128];
+	const char* mpexe = "I:\\Steam\\Call of Duty\\CoDMP.exe";
+	assert(SP_MultiplayerCommandLine("\"I:\\Steam\\Call of Duty\\CoDSP.exe\" +connect 1.2.3.4:28960 +password a b", mpexe, mpcmd, sizeof(mpcmd))
+		&& !strcmp(mpcmd, "\"I:\\Steam\\Call of Duty\\CoDMP.exe\" +connect 1.2.3.4:28960 +password a b"));
+	assert(SP_MultiplayerCommandLine("CoDSP.exe +set fs_game x +CONNECT\th:1", mpexe, mpcmd, sizeof(mpcmd))
+		&& !strcmp(mpcmd, "\"I:\\Steam\\Call of Duty\\CoDMP.exe\" +set fs_game x +CONNECT\th:1"));
+	assert(!SP_MultiplayerCommandLine("\"C:\\a +connect b\\CoDSP.exe\"", mpexe, mpcmd, sizeof(mpcmd))); // only in the exe path
+	assert(!SP_MultiplayerCommandLine("CoDSP.exe +set connect 1 +connected x +connect", mpexe, mpcmd, sizeof(mpcmd)));
+	assert(!SP_MultiplayerCommandLine("CoDSP.exe x+connect a", mpexe, mpcmd, sizeof(mpcmd)) && !SP_MultiplayerCommandLine("CoDSP.exe", mpexe, mpcmd, sizeof(mpcmd)));
+	assert(!SP_MultiplayerCommandLine("CoDSP.exe +connect 1.2.3.4:28960", mpexe, mpcmd, 20) && !mpcmd[0]); // too long
+	assert(!SP_MultiplayerCommandLine(NULL, mpexe, mpcmd, sizeof(mpcmd)));
+	assert(!SP_LaunchMultiplayer()); // unit_test.exe has no +connect and no CoDMP.exe next to it
 
 	char hostbuf[16];
 	assert(Com_ParseHostPort("master.cod.pm", hostbuf, sizeof(hostbuf), 20510) == 20510 && !strcmp(hostbuf, "master.cod.pm"));
