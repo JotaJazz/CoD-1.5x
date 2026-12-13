@@ -18,6 +18,7 @@ static bool IsAllowedGameDll(const char* path) {
 		"ba648846f7542bfd4defb82023aae43b4fdebcae5c51f46adedd38e39a5ebaf0", // cgame_mp_x86.dll
 		"59e7ae5891a7e08b9a0c715813369dfc50ea33f9b2550a5ca3fc459cdf563c71", // ui_mp_x86.dll
 		"b86c24695080007fdb5b595760a2d298bfa17ea0c6fe3e05874c0f19562544f7", // game_mp_x86.dll
+		"f0cc74e5cdd5b0d8cc35e5715bf3b9b28f0f2054c1b2ac4e840a94e628efbd8b", // game_mp_x86.dll of 2004-12-23, installed by Steam in Main
 	};
 
 	if (Cvar_VariableIntegerValue("cl_allowCustomDlls") || GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
