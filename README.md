@@ -54,7 +54,7 @@
 ### 🛡️ Safety & stability
 | | |
 |---|---|
-| **Blocks unofficial game DLLs** | The engine extracts `cgame`/`ui`/`game` DLLs from the highest-priority pk3, which can be one a server made you download, and loading a DLL runs its code. Only the official 1.5 DLLs are loaded now (SHA-256 checked *before* loading). `cl_allowCustomDlls 1` to allow others. |
+| **Blocks unofficial game DLLs** | The engine extracts `cgame`/`ui`/`game` DLLs from the highest-priority pk3, which can be one a server made you download, and loading a DLL runs its code. Only the official 1.5 DLLs are loaded now (SHA-256 checked *before* loading), including the later game DLL that the Steam version installs. `cl_allowCustomDlls 1` to allow others. |
 | **Safe server downloads** | The game saves each download under the name the server sends, without checking for `..`, so a server could write files outside `Main`. Only `folder/name.pk3` names are accepted now; anything else disconnects with an error. |
 | **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 exe and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
@@ -84,7 +84,7 @@ You need an original, legitimately purchased copy of Call of Duty patched to **1
 
 1. Extract **`install.bat`** and **`cod15x.dll`** from the release zip into your Call of Duty folder.
 2. Double-click **`install.bat`** and choose **1 - Install / update**.
-3. Start multiplayer: the bottom-right corner shows **1.5x 2049**.
+3. Start multiplayer: the bottom-right corner shows **1.5x 2050**.
 
 Already on 2046 or newer? When a new release is out, type `/update` in the console and restart the game. From 2047 on, just answer **Yes** in the main menu: the game restarts by itself.
 
