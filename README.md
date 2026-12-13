@@ -28,7 +28,7 @@
 |---|---|
 | **Native resolution** | The stock game has no 16:9 modes at all. Your desktop resolution (e.g. 1920x1080) is now available as `r_mode 10`, and appears in the in-game **Video** menu with its real size. `r_mode 11` is native too. |
 | **Hor+ widescreen FOV** | On 16:9 the stock game crops the top and bottom of the view. Now `cg_fov` is the 4:3 horizontal FOV, so widescreen keeps the full vertical view and gains on the sides (`cg_fov 80` → 96.4° at 16:9). Mouse sensitivity and sniper zoom feel unchanged. |
-| **Widescreen HUD** | The stock HUD is stretched to the screen width on 16:9 (round icons become ovals, text gets too big). Now it keeps its 4:3 proportions in the center of the screen, chat and game messages included; full-screen overlays still cover the whole screen and the sniper scope gets black bars. `cg_widescreenhud 0` for the stock behaviour. |
+| **Widescreen HUD** | The stock HUD is stretched to the screen width on 16:9 (round icons become ovals, text gets too big). Now it keeps its 4:3 proportions in the center of the screen, chat and game messages included; full-screen overlays still cover the whole screen and the sniper scope gets black bars. The compass and stance go to the bottom-left corner of the screen, weapon, ammo, health and the lagometer to the right edge. `cg_widescreenhud 2` keeps them in the 4:3 area, `0` for the stock behaviour. |
 | **Widescreen menus** | The menus get the same fix: buttons, text and cursor keep 4:3 proportions, backgrounds still fill the screen. `ui_widescreen 0` for the stock behaviour. And a little "CoD still rocks!" in the bottom-left corner. |
 | **Correct refresh rate** | In fullscreen the game could fall back to 60 Hz on a 75/144 Hz monitor. Native modes now use your desktop refresh rate. |
 | **Fixed borderless mode** | `r_borderless 1` rendered at an unrelated size inside a fullscreen window; it now renders at native resolution. Also fixed a memory corruption bug in the command. |
@@ -111,7 +111,7 @@ Rename `mss32.dll` to `mss32_original.dll`, then copy `cod15x.dll` into the fold
 |---|---|---|
 | `r_mode 10` | | Native desktop resolution (shown in the Video menu). `r_mode 11` is the same. |
 | `cg_widescreenfov` | `1` | Hor+ FOV on widescreen. `0` = stock behaviour. |
-| `cg_widescreenhud` | `1` | HUD keeps 4:3 proportions on widescreen. `0` = stretched (stock). |
+| `cg_widescreenhud` | `1` | HUD keeps 4:3 proportions on widescreen, with compass/stance and weapon/ammo/health in the screen corners. `2` = all in the centered 4:3 area. `0` = stretched (stock). |
 | `ui_widescreen` | `1` | Menus keep 4:3 proportions on widescreen. `0` = stretched (stock). |
 | `/update` | | Download and install the latest release. Restarts the game from the main menu; during a match it is used after a restart. |
 | `m_rawinput` | `1` | Raw mouse input. `0` = Windows cursor (pointer speed and acceleration apply). |

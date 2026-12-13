@@ -15,3 +15,10 @@ float HorPlusFov(float fov, float aspect) {
 float HudScale(int width, int height) {
 	return width * 3 > height * 4 ? height * 4.0f / (width * 3.0f) : 1.0f;
 }
+
+// Side of the screen a HUD element belongs to, from its 640-wide rect: -1 left, 1 right, 0 center.
+// An element is on a side when it reaches into that third and not into the other one.
+int HudAnchor(float x, float w) {
+	bool left = x < 640.0f / 3, right = x + w > 1280.0f / 3;
+	return left == right ? 0 : left ? -1 : 1;
+}

@@ -87,6 +87,10 @@ int main(int argc, char** argv) {
 
 	assert(HudScale(1024, 768) == 1 && HudScale(1280, 1024) == 1 && HudScale(1440, 1080) == 1);
 	assert(fabsf(HudScale(1920, 1080) - 0.75f) < 1e-6f && fabsf(HudScale(2560, 1080) - 0.5625f) < 1e-6f);
+	// ui_mp/hud.menu: compass, stance left; weapon name, ammo, health right; cursor hints, full width center
+	assert(HudAnchor(-25, 160) == -1 && HudAnchor(100, 40) == -1);
+	assert(HudAnchor(242.5f, 320) == 1 && HudAnchor(570, 55) == 1 && HudAnchor(501, 130) == 1);
+	assert(HudAnchor(300, 40) == 0 && HudAnchor(0, 640) == 0);
 
 	char host[64];
 	strcpy(host, "  !^1My ^7Server"); assert(!strcmp(Com_CleanHostname(host, sizeof(host), false), "My Server"));

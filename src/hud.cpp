@@ -10,6 +10,8 @@
 // Images that cover the full width (fades, overlays, backgrounds) stay as they are.
 // Points projected from the world (cgame 0x30016E00: the crosshair follows where the gun aims) are
 // offsets over the full width; they are widened here so they land on the right spot after the squeeze.
+// cg_widescreenhud 1 also moves the HUD menu items (ui_mp/hud.menu: compass, stance, ammo, health)
+// and the lagometer from the 4:3 area to the screen edge on their side; 2 keeps everything in the 4:3 area.
 
 cvar_t* cg_widescreenhud;
 cvar_t* ui_widescreen;
@@ -20,6 +22,7 @@ cvar_t* ui_widescreen;
 
 static float hudScale, hudCenter;
 static int hudWidth, hudHeight;
+static int hudAnchor; // side of the cgame HUD menu item being painted, see CG_ItemPaintStub
 
 static bool HUD_Active(cvar_t* enabled) {
 	hudWidth = VID_WIDTH;
@@ -29,8 +32,9 @@ static bool HUD_Active(cvar_t* enabled) {
 	return hudScale < 1.0f;
 }
 
-static float HUD_X(float x) { return hudCenter + (x - hudCenter) * hudScale; }
-static float HUD_TextX(float x) { return 320.0f + (x - 320.0f) * hudScale; } // text x is in 640 units
+// the anchored side moves by the width of the bar beside the 4:3 area
+static float HUD_X(float x) { return hudCenter + (x - hudCenter) * hudScale + hudAnchor * hudCenter * (1 - hudScale); }
+static float HUD_TextX(float x) { return 320.0f + (x - 320.0f) * hudScale + hudAnchor * 320.0f * (1 - hudScale); } // text x is in 640 units
 static bool HUD_FullWidth(float x, float w) { return x <= 0.5f && x + w >= hudWidth - 0.5f; }
 static bool HUD_FullHeight(float y, float h) { return y <= 0.5f && y + h >= hudHeight - 0.5f; }
 
@@ -149,7 +153,51 @@ static __declspec(naked) void CG_ProjectToScreenStub() {
 	}
 }
 
+// cgame Menu_Paint -> Item_Paint(item in ecx); the item's rect (x, y, w, h, 640x480) is its first field
+static DWORD cgItemPaint;
+
+static void __cdecl HUD_SetAnchor(int side) {
+	hudAnchor = cg_widescreenhud->integer == 1 ? side : 0;
+}
+
+static void __cdecl CG_SetItemAnchor(const float* rect) {
+	HUD_SetAnchor(HudAnchor(rect[0], rect[2]));
+}
+
+static __declspec(naked) void CG_ItemPaintStub() {
+	__asm {
+		push ecx
+		push ecx
+		call CG_SetItemAnchor
+		add esp, 4
+		pop ecx
+		call cgItemPaint
+		mov hudAnchor, 0
+		ret
+	}
+}
+
+// cgame CG_DrawLagometer(): drawn by code at x 585 of 640, not from hud.menu
+static DWORD cgDrawLagometer;
+
+static __declspec(naked) void CG_DrawLagometerStub() {
+	__asm {
+		push 1
+		call HUD_SetAnchor
+		add esp, 4
+		call cgDrawLagometer
+		mov hudAnchor, 0
+		ret
+	}
+}
+
 void HUD_InitCgame(DWORD base) { // official cgame only, see CG_Init
+	cgDrawLagometer = base + 0x165E0;
+	__call(base + 0x19AA5, (int)CG_DrawLagometerStub);
+	cgItemPaint = base + 0x49F80;
+	DWORD items[] = { 0x4A922, 0x4CAE2, 0x4CC43 }; // the Item_Paint calls of the menu painters
+	for (int i = 0; i < 3; i++)
+		__call(base + items[i], (int)CG_ItemPaintStub);
 	cgProjectToScreen = base + 0x16E00;
 	DWORD calls[] = { 0x170CA, 0x17929, 0x183D4 }; // crosshair (2), sound overlay
 	for (int i = 0; i < 3; i++)

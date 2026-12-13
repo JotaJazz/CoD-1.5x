@@ -8,6 +8,7 @@ bool Sys_FileSha256(const char* path, char hex[65]);
 // fov.cpp
 float HorPlusFov(float fov, float aspect);
 float HudScale(int width, int height);
+int HudAnchor(float x, float w);
 
 // names.cpp
 char* Q_CleanStr(char* string, bool colors = false);
