@@ -159,11 +159,11 @@ __declspec(naked) void custom_PM_GetReducedFriction_Naked()
 static float fovScale = 1.0f; // widened fov_x / stock fov_x for the current frame
 
 float CG_GetFov_HorPlus() {
-	float(*CG_GetFov)() = (float(*)())CGAME_OFF(0x300344C0); // cg_fov clamped + zoom, returned in st0
+	float(*CG_GetFov)() = (float(*)())CGAME_OFF(ADDR(0x300344C0, 0, 0x3003FFC0)); // cg_fov clamped + zoom, returned in st0
 	float fov = CG_GetFov();
 	fovScale = 1.0f;
 
-	int width = *(int*)CGAME_OFF(0x3020D338), height = *(int*)CGAME_OFF(0x3020D33C); // cg.refdef
+	int width = *(int*)CGAME_OFF(ADDR(0x3020D338, 0, 0x30487A80)), height = *(int*)CGAME_OFF(ADDR(0x3020D33C, 0, 0x30487A84)); // cg.refdef
 	float aspect = height > 0 ? (float)width / height : 0;
 	if (aspect > 4.0f / 3.0f && Cvar_VariableIntegerValue("cg_widescreenfov")) {
 		float widened = HorPlusFov(fov, aspect);
@@ -174,9 +174,9 @@ float CG_GetFov_HorPlus() {
 }
 
 int CG_CalcFov_HorPlus() {
-	int(*CG_CalcFov)() = (int(*)())CGAME_OFF(0x300345E0);
+	int(*CG_CalcFov)() = (int(*)())CGAME_OFF(ADDR(0x300345E0, 0, 0x300402B0));
 	int inWater = CG_CalcFov();
-	*(float*)CGAME_OFF(0x3020F3A8) /= fovScale; // zoomSensitivity = fov_x / cg_fov: keep mouse speed unchanged
+	*(float*)CGAME_OFF(ADDR(0x3020F3A8, 0, 0x30489AF0)) /= fovScale; // zoomSensitivity = fov_x / cg_fov: keep mouse speed unchanged
 	return inWater;
 }
 
@@ -214,18 +214,27 @@ void CG_DrawFPS(float y) {
 			M_DrawShadowString(x->integer, y->integer, 1, .20, vColorWhite, va("FPS: %d", fps), NULL, NULL, NULL);
 		}
 	} else {
-		void(*oCG_DrawFPS)(float) = (void(*)(float))CGAME_OFF(0x30015AE0);
+		void(*oCG_DrawFPS)(float) = (void(*)(float))CGAME_OFF(ADDR(0x30015AE0, 0, 0x30018090));
 		oCG_DrawFPS(y);
 	}
 }
 void CG_Init(DWORD base) {
 	cgame_mp = base;
 	
-	__call(CGAME_OFF(0x3001617E), (int)CG_DrawFPS);
+	__call(CGAME_OFF(ADDR(0x3001617E, 0, 0x3001875C)), (int)CG_DrawFPS);
 
 	HUD_InitCgame(base); // widescreen HUD: projected points
 
 	Cvar_Get("cg_widescreenfov", "1", CVAR_ARCHIVE);
+	if (cod_uo) { // uo_cgame_mp_x86.dll 1.51; the movement hooks below are for 1.5 servers
+		__call(CGAME_OFF(0x300402B1), (int)CG_GetFov_HorPlus);
+		__call(CGAME_OFF(0x30041B10), (int)CG_CalcFov_HorPlus); // two callers in UO, one tail jump in 1.5
+		__call(CGAME_OFF(0x30041DFA), (int)CG_CalcFov_HorPlus);
+		*(UINT32*)CGAME_OFF(0x3008523C) = CVAR_ARCHIVE; // Enable cg_fov
+		*(UINT32*)CGAME_OFF(0x3008570C) = CVAR_ARCHIVE; // Unlock cg_thirdpersonangle
+		*(UINT32*)CGAME_OFF(0x3008571C) = CVAR_ARCHIVE; // Unlock cg_thirdperson
+		return;
+	}
 	__call(CGAME_OFF(0x300345E1), (int)CG_GetFov_HorPlus);
 	__jmp(CGAME_OFF(0x30034E31), (int)CG_CalcFov_HorPlus);
 	

@@ -19,6 +19,11 @@ static bool IsAllowedGameDll(const char* path) {
 		"59e7ae5891a7e08b9a0c715813369dfc50ea33f9b2550a5ca3fc459cdf563c71", // ui_mp_x86.dll
 		"b86c24695080007fdb5b595760a2d298bfa17ea0c6fe3e05874c0f19562544f7", // game_mp_x86.dll
 		"f0cc74e5cdd5b0d8cc35e5715bf3b9b28f0f2054c1b2ac4e840a94e628efbd8b", // game_mp_x86.dll of 2004-12-23, installed by Steam in Main
+		// United Offensive 1.51 (pakuo07.pk3)
+		"06bbb23ad398949bc081235b5d533486e18e0a598418f7301d64138b781d7e1b", // uo_cgame_mp_x86.dll
+		"75638ba8a57261a0a6261ca64aba74db5c3724b1b96fd297603b99066e4caa07", // uo_ui_mp_x86.dll
+		"584a0cc0a9f7c3c2d336baa0fb76622227ca2375ed7f4cbcbf119f628def199e", // uo_game_mp_x86.dll
+		"9ad513d1a6c0b19711a1c1c2051560c723f92b2ba583bdc3604ffc1ccc9fbfd3", // uo_game_mp_x86.dll of 2005-01-10, installed by Steam in uo
 	};
 
 	if (Cvar_VariableIntegerValue("cl_allowCustomDlls") || GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
@@ -51,6 +56,8 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 
 	if (strstr(lpFileName, "ui_mp") || strstr(lpFileName, "userinterface")) { /* clients updated by server */
 		ui_mp = 0; // as cgame_mp below
+		if (cod_uo) // no UO ui patches yet: the menus are fixed from the exe (hud.cpp)
+			return hModule;
 		if (!IsOfficialModule(pBase, 1100126696, 0x226000)) {
 			Com_Printf("^3%s is not the official 1.5 build, 1.5x ui patches skipped\n", lpFileName);
 			return hModule;
@@ -60,8 +67,10 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 	}
 	else if (strstr(lpFileName, "cgame_mp")) {
 		cgame_mp = 0; // CGAME_OFF users check this: never read offsets of an unknown build
-		if (!IsOfficialModule(pBase, 1100643646, 0x570000)) {
-			Com_Printf("^3%s is not the official 1.5 build, 1.5x cgame patches skipped\n", lpFileName);
+		if (cod_uo ? !IsOfficialModule(pBase, 1102394037, 0x603000) : !IsOfficialModule(pBase, 1100643646, 0x570000)) {
+			PIMAGE_NT_HEADERS nt = (PIMAGE_NT_HEADERS)(pBase + ((PIMAGE_DOS_HEADER)pBase)->e_lfanew);
+			Com_Printf("^3%s is not the official build (%u, 0x%X), 1.5x cgame patches skipped\n", lpFileName,
+				nt->FileHeader.TimeDateStamp, nt->OptionalHeader.SizeOfImage);
 			return hModule;
 		}
 		Main_UnprotectModule(hModule);

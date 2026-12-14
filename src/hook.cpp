@@ -1,5 +1,6 @@
 #include "client.h"
 #include "version.h"
+#include "render.h"
 
 void CleanupExit() {
 	Con_SaveHistory();
@@ -128,7 +129,7 @@ void apply_hooks_sp() {
 }
 
 // CoDUOMP.exe 1.51 (United Offensive): native resolution and refresh rate, raw mouse input, DPI awareness,
-// alt tab, brightness. Addresses found by matching the CoDMP instruction sequences (same engine, rebuilt).
+// alt tab, brightness, Hor+ FOV, widescreen HUD and menus, official game DLLs only. Addresses found by matching the CoDMP instruction sequences (same engine, rebuilt).
 void apply_hooks_uo() {
 	Cvar_Get = (Cvar_Get_t)0x43D9E0;
 	Cvar_Set = (Cvar_Set_t)0x43DC50;
@@ -138,11 +139,21 @@ void apply_hooks_uo() {
 	Com_Error = (Com_Error_t)0x43A020;
 	Cmd_AddCommand = (Cmd_AddCommand_t)0x42C3B0;
 	Cmd_ExecuteString = (Cmd_ExecuteString_t)0x42C590;
+	SCR_DrawString = (SCR_DrawString_t)0x4E9790;
+	RE_SetColor = (RE_SetColor_t)0x4F00F0;
 
 	XUNLOCK((void*)0x4F45B0, 1); // alt tab, as in apply_hooks
 	memset((void*)0x4F45B0, 0x00, 1);
 
+	HMODULE hModule;
+	if (SUCCEEDED(GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)apply_hooks_uo, &hModule)))
+		Main_UnprotectModule(hModule);
+	patch_opcode_loadlibrary(); // official cgame/ui/game DLLs only; cgame patches (cgame.cpp)
+
 	__call(0x56FB98, (int)WinMain);
 	__call(0x518062, (int)R_Init);
 	__jmp(0x469EB9, (int)IN_MouseMove); // IN_Frame tail call
+	__call(0x43C166, (int)CL_Init);
+	__call(0x43C7C7, (int)CL_Init);
+	HUD_Init(); // widescreen HUD and menus, see hud.cpp
 }

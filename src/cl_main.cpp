@@ -58,7 +58,7 @@ void Cmd_Borderless() {
 }
 
 void CL_Init(void) {
-	void(*oCL_Init)() = (void(*)())0x413380;
+	void(*oCL_Init)() = (void(*)())ADDR(0x413380, 0, 0x414500);
 	oCL_Init();
 
 	cl_running = Cvar_Get("cl_running", "0", CVAR_ROM);
@@ -68,6 +68,8 @@ void CL_Init(void) {
 	Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE); // see CL_RequestServers
 	cg_widescreenhud = Cvar_Get("cg_widescreenhud", "1", CVAR_ARCHIVE); // see hud.cpp
 	ui_widescreen = Cvar_Get("ui_widescreen", "1", CVAR_ARCHIVE);
+	if (cod_uo) // the rest is for 1.5
+		return;
 
 	Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
 	Cvar_Set("shortversion", va("1.5x (%d)", BUILDNUMBER));

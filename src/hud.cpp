@@ -16,9 +16,9 @@
 cvar_t* cg_widescreenhud;
 cvar_t* ui_widescreen;
 
-#define RE_FUNC(offset) (*(void**)(0x148BAA0 + (offset))) // client copy of refexport_t
-#define VID_WIDTH (*(int*)0x199BCC4)  // renderer glConfig, the size the 2D pass is drawn at
-#define VID_HEIGHT (*(int*)0x199BCC8)
+#define RE_FUNC(offset) (*(void**)(ADDR(0x148BAA0, 0, 0x49580A8) + (offset))) // client copy of refexport_t
+#define VID_WIDTH (*(int*)ADDR(0x199BCC4, 0, 0x489A0A4))  // renderer glConfig, the size the 2D pass is drawn at
+#define VID_HEIGHT (*(int*)ADDR(0x199BCC8, 0, 0x489A0A8))
 
 static float hudScale, hudCenter;
 static int hudWidth, hudHeight;
@@ -192,16 +192,16 @@ static __declspec(naked) void CG_DrawLagometerStub() {
 }
 
 void HUD_InitCgame(DWORD base) { // official cgame only, see CG_Init
-	cgDrawLagometer = base + 0x165E0;
-	__call(base + 0x19AA5, (int)CG_DrawLagometerStub);
-	cgItemPaint = base + 0x49F80;
-	DWORD items[] = { 0x4A922, 0x4CAE2, 0x4CC43 }; // the Item_Paint calls of the menu painters
+	cgDrawLagometer = base + ADDR(0x165E0, 0, 0x18BC0);
+	__call(base + ADDR(0x19AA5, 0, 0x1C0AE), (int)CG_DrawLagometerStub);
+	cgItemPaint = base + ADDR(0x49F80, 0, 0x58250);
+	DWORD items[2][3] = { { 0x4A922, 0x4CAE2, 0x4CC43 }, { 0x58CB2, 0x5AEB2, 0x5B013 } }; // the Item_Paint calls of the menu painters
 	for (int i = 0; i < 3; i++)
-		__call(base + items[i], (int)CG_ItemPaintStub);
-	cgProjectToScreen = base + 0x16E00;
-	DWORD calls[] = { 0x170CA, 0x17929, 0x183D4 }; // crosshair (2), sound overlay
+		__call(base + items[cod_uo][i], (int)CG_ItemPaintStub);
+	cgProjectToScreen = base + ADDR(0x16E00, 0, 0x19370);
+	DWORD calls[2][3] = { { 0x170CA, 0x17929, 0x183D4 }, { 0x19635, 0x19F1B, 0x1A9D4 } }; // crosshair (2), sound overlay
 	for (int i = 0; i < 3; i++)
-		__call(base + calls[i], (int)CG_ProjectToScreenStub);
+		__call(base + calls[cod_uo][i], (int)CG_ProjectToScreenStub);
 }
 
 // "call dword ptr [re.X]" (6 bytes) -> "call HUD_X; nop"
@@ -214,6 +214,20 @@ static void HUD_PatchCall(DWORD site, void* func) {
 }
 
 void HUD_Init() {
+	if (cod_uo) { // CoDUOMP 1.51: the same calls, same arguments
+		HUD_PatchCall(0x403298, HUD_StretchPic<&cg_widescreenhud>);
+		HUD_PatchCall(0x4032E2, HUD_StretchPicColor<&cg_widescreenhud>);
+		HUD_PatchCall(0x403328, HUD_RotatedPic<&cg_widescreenhud>);
+		HUD_PatchCall(0x403352, HUD_QuadPic<&cg_widescreenhud>);
+		HUD_PatchCall(0x402FD1, HUD_DrawString<&cg_widescreenhud>);
+		HUD_PatchCall(0x40301B, HUD_DrawStringExt<&cg_widescreenhud>);
+		HUD_PatchCall(0x40AEAD, HUD_DrawString<&cg_widescreenhud>);
+		HUD_PatchCall(0x40A815, HUD_DrawString<&cg_widescreenhud, 0xDC>);
+		HUD_PatchCall(0x41B9FA, HUD_StretchPic<&ui_widescreen>);
+		HUD_PatchCall(0x41BDBD, HUD_DrawString<&ui_widescreen>);
+		HUD_PatchCall(0x41BDF9, HUD_DrawStringExt<&ui_widescreen>);
+		return;
+	}
 	// CL_CgameSystemCalls
 	HUD_PatchCall(0x402EEA, HUD_StretchPic<&cg_widescreenhud>);      // re + 0x70
 	HUD_PatchCall(0x402F24, HUD_StretchPicColor<&cg_widescreenhud>); // re + 0x74
