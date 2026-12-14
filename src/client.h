@@ -18,18 +18,22 @@
 #define cs1 (clc_stringData + clc_stringOffsets[1])
 // CoDSP.exe 1.3 and United Offensive MP 1.51 (CoDUOMP.exe) get the hooks they have addresses for:
 // same code, other addresses. 0 where a game has no such address yet.
-extern bool cod_sp, cod_uo;
-#define ADDR(mp, sp, uo) (cod_sp ? (sp) : cod_uo ? (uo) : (mp))
+extern bool cod_sp, cod_uo, cod_uosp;
+#define ADDR(mp, sp, uo) ADDR4(mp, sp, uo, 0)
+// also United Offensive SP 1.41 (CoDUOSP.exe), for the display and input hooks it shares with CoDSP
+#define ADDR4(mp, sp, uo, uosp) (cod_sp ? (sp) : cod_uo ? (uo) : cod_uosp ? (uosp) : (mp))
 
-#define gameWindow ((HWND*)ADDR(0x1999D68, 0x15342C8, 0x489BB88))
+#define gameWindow ((HWND*)ADDR4(0x1999D68, 0x15342C8, 0x489BB88, 0x47BE168))
 
 // codextended.cpp, hook.cpp, win_authority.cpp, librarymodule.cpp, win_main.cpp
 void codextended();
 void apply_hooks();
 void apply_hooks_sp();
 void apply_hooks_uo();
+void apply_hooks_uosp();
 bool find_cod_sp_version();
 bool find_cod_uo_version();
+bool find_cod_uosp_version();
 void Main_UnprotectModule(HMODULE hModule);
 bool find_cod_version();
 void patch_opcode_loadlibrary();

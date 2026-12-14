@@ -127,6 +127,21 @@ void apply_hooks_sp() {
 	__jmp(0x4508D7, (int)IN_MouseMove); // IN_Frame tail call
 }
 
+// CoDUOSP.exe 1.41 (United Offensive single player): what apply_hooks_sp does for CoDSP. Addresses found by
+// matching the CoDUOMP instruction sequences.
+void apply_hooks_uosp() {
+	Cvar_Get = (Cvar_Get_t)0x4337F0;
+	Cvar_Set = (Cvar_Set_t)0x433A60;
+	Cvar_FindVar = (Cvar_FindVar_t)0x433700;
+
+	XUNLOCK((void*)0x502F8D, 1); // alt tab, as in apply_hooks
+	memset((void*)0x502F8D, 0x00, 1);
+
+	__call(0x529F5B, (int)WinMain);
+	__call(0x4FDC72, (int)R_Init);
+	__jmp(0x452B99, (int)IN_MouseMove); // IN_Frame tail call
+}
+
 // CoDUOMP.exe 1.51 (United Offensive): native resolution and refresh rate, raw mouse input, DPI awareness,
 // alt tab, brightness, Hor+ FOV, widescreen HUD and menus, official game DLLs only. Addresses found by matching the CoDMP instruction sequences (same engine, rebuilt).
 void apply_hooks_uo() {

@@ -21,6 +21,10 @@ bool find_cod_uo_version() {
 }
 
 // CoDSP.exe 1.3, the singleplayer exe of a 1.5 install: "COD" "1.3" "win-x86" in .rdata
+bool find_cod_uosp_version() {
+	return is_addr_safe(0x5491F4) && !memcmp((char*)0x5491F4, "1.41\0\0\0\0win-x86", 16);
+}
+
 bool find_cod_sp_version() {
 	return is_addr_safe(0x5565A8) && !memcmp((char*)0x5565A8, "COD\0" "1.3\0" "win-x86", 16);
 }

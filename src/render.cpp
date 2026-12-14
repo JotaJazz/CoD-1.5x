@@ -27,7 +27,7 @@ void R_Init(void) {
 		refreshSetByUs = false;
 	}
 
-	void(*oR_Init)() = (void(*)())ADDR(0x4BF480, 0x4A8CE0, 0x4C4DE0);
+	void(*oR_Init)() = (void(*)())ADDR4(0x4BF480, 0x4A8CE0, 0x4C4DE0, 0x4AD9C0);
 	oR_Init();
 
 	if (Cvar_VariableIntegerValue("r_borderless")) {
@@ -70,7 +70,7 @@ static __declspec(naked) void SEH_StringEd_GetString_Stub() {
 
 static void R_PatchNativeMode() {
 	struct vidmode_t { const char* description; int width, height; float pixelAspect; };
-	vidmode_t* modes = (vidmode_t*)ADDR(0x5B21C0, 0x564A28, 0x5CE838);
+	vidmode_t* modes = (vidmode_t*)ADDR4(0x5B21C0, 0x564A28, 0x5CE838, 0x57B4A8);
 
 	int width, height;
 	if (!GetDesktopResolution(&width, &height))
@@ -86,15 +86,15 @@ static void R_PatchNativeMode() {
 	_snprintf(nativeModeLabel, sizeof(nativeModeLabel) - 1, "%dx%d", width, height);
 
 	if (!orig_SEH_StringEd_GetString)
-		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)ADDR(0x4B1590, 0x4A1300, 0x472A70), (PBYTE)SEH_StringEd_GetString_Stub);
+		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)ADDR4(0x4B1590, 0x4A1300, 0x472A70, 0x4A5F60), (PBYTE)SEH_StringEd_GetString_Stub);
 }
 
 // r_gamma: the engine sets the gamma ramp of the monitor when the renderer starts, but in borderless (and in SP)
 // something outside the game (seen on Windows 11) resets it a second later. Set it again when that happens,
 // and give the desktop its own back while another window is in front: the ramp is for the whole monitor.
-#define deviceSupportsGamma (*(int*)ADDR(0x199BC6C, 0x153476C, 0x489A04C)) // 0 with r_ignorehwgamma
-#define gammaTable ((BYTE*)ADDR(0x145AA10, 0x11D0B58, 0x3887AC8))          // what the engine wants, 256 entries for all the channels
-#define desktopRamp ((WORD*)ADDR(0x145FB78, 0x13F96E0, 0x389F6E0))         // [3][256], saved by the engine at startup
+#define deviceSupportsGamma (*(int*)ADDR4(0x199BC6C, 0x153476C, 0x489A04C, 0x47BE0AC)) // 0 with r_ignorehwgamma
+#define gammaTable ((BYTE*)ADDR4(0x145AA10, 0x11D0B58, 0x3887AC8, 0x26B43E0))          // what the engine wants, 256 entries for all the channels
+#define desktopRamp ((WORD*)ADDR4(0x145FB78, 0x13F96E0, 0x389F6E0, 0x27000D8))         // [3][256], saved by the engine at startup
 
 // Windows refuses a ramp with any entry above identity + 0x8000. The engine clamps it like this only when
 // GetVersionEx says 5.x (Windows 2000/XP), so on newer Windows a bright r_gamma failed and did nothing.

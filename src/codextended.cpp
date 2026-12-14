@@ -9,7 +9,7 @@ static DWORD WINAPI UnsupportedVersionBox(LPVOID) {
 	return 0;
 }
 
-bool cod_sp, cod_uo;
+bool cod_sp, cod_uo, cod_uosp;
 
 void codextended() {
 	srand(time(NULL));
@@ -21,6 +21,11 @@ void codextended() {
 			return;
 		cod_sp = true;
 		apply_hooks_sp();
+		return;
+	}
+	if (find_cod_uosp_version()) {
+		cod_uosp = true;
+		apply_hooks_uosp();
 		return;
 	}
 	if (find_cod_uo_version()) {
