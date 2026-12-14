@@ -40,6 +40,7 @@ void CL_Init();
 void CL_FrameStub();
 void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
+void CL_InitNetHooks();
 void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query);
 int __cdecl DL_BeginDownload(const char* localName, const char* url, int debug);
 int __cdecl DL_DownloadLoop();

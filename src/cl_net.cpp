@@ -9,6 +9,8 @@ static void __cdecl CL_CheckDownloadName(const char* localName) {
 		Com_Error(ERR_DROP, "Server tried to download a file with an unsafe name:\n%.100s", localName ? localName : "");
 }
 
+static DWORD clBeginDownload, cmdTokenizeString; // set by CL_InitNetHooks
+
 __declspec(naked) void CL_BeginDownloadStub() {
 	__asm {
 		push eax
@@ -16,8 +18,7 @@ __declspec(naked) void CL_BeginDownloadStub() {
 		call CL_CheckDownloadName
 		add esp, 4
 		pop eax
-		mov ecx, 0x410D50 // CL_BeginDownload
-		jmp ecx
+		jmp clBeginDownload
 	}
 }
 
@@ -67,9 +68,15 @@ __declspec(naked) void CL_TokenizeServerCommandStub() {
 		push eax
 		call CL_ChatTime
 		add esp, 4
-		mov ecx, 0x42A700 // Cmd_TokenizeString
-		jmp ecx
+		jmp cmdTokenizeString
 	}
+}
+
+void CL_InitNetHooks() {
+	clBeginDownload = ADDR(0x410D50, 0, 0x411AC0);
+	cmdTokenizeString = ADDR(0x42A700, 0, 0x42C240);
+	__call(ADDR(0x410E76, 0, 0x411BE6), (int)CL_BeginDownloadStub); // only caller, in CL_NextDownload
+	__call(ADDR(0x4016E4, 0, 0x4016F4), (int)CL_TokenizeServerCommandStub); // chat time, see CL_ChatTime
 }
 
 // HTTP server downloads (sv_wwwDownload): the engine's old HTTP library (libwww) has no HTTPS. These two

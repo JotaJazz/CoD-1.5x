@@ -5,7 +5,7 @@
 void CleanupExit() {
 	Con_SaveHistory();
 
-	void(*oCleanupExit)() = (void(*)())0x40EF70;
+	void(*oCleanupExit)() = (void(*)())ADDR(0x40EF70, 0, 0x40F8E0);
 	oCleanupExit();
 
 	Sys_Unload();
@@ -71,9 +71,7 @@ void apply_hooks() {
 
 	HUD_Init(); // widescreen HUD, see hud.cpp
 
-	__call(0x4016E4, (int)CL_TokenizeServerCommandStub); // chat time, see CL_ChatTime
-
-	__call(0x410E76, (int)CL_BeginDownloadStub); // only caller, in CL_NextDownload
+	CL_InitNetHooks(); // safe download names, chat time
 
 	__jmp(0x43CFB0, (int)DL_BeginDownload); // HTTP downloads, see cl_net.cpp
 	__jmp(0x43D2D0, (int)DL_DownloadLoop);
@@ -156,4 +154,14 @@ void apply_hooks_uo() {
 	__call(0x43C166, (int)CL_Init);
 	__call(0x43C7C7, (int)CL_Init);
 	HUD_Init(); // widescreen HUD and menus, see hud.cpp
+	CL_InitNetHooks(); // safe download names, chat time
+
+	__call(0x46B565, (int)CleanupExit); // saves the console history
+	__call(0x40E3C4, (int)Con_CompleteCommand); // Tab in the console
+	PATCH_PUSH_INT_PTR_VALUE(0x40E336, (int)Con_PrintCvarMatch); // mov edi, callback
+
+	PATCH_PUSH_STRING_PTR_VALUE(0x4E60FA, ""); // too many visible models fix
+	__nop(0x419DF0, 6); // no flickering when loading into a map
+	XUNLOCK((void*)0x41A544, 1); // favorites: keep 128, as in apply_hooks
+	*(BYTE*)0x41A544 = 0x77; // jae -> ja
 }

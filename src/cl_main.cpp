@@ -68,8 +68,13 @@ void CL_Init(void) {
 	Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE); // see CL_RequestServers
 	cg_widescreenhud = Cvar_Get("cg_widescreenhud", "1", CVAR_ARCHIVE); // see hud.cpp
 	ui_widescreen = Cvar_Get("ui_widescreen", "1", CVAR_ARCHIVE);
-	if (cod_uo) // the rest is for 1.5
+	if (cod_uo) { // the rest is for 1.5
+		static bool historyLoaded;
+		if (!historyLoaded)
+			Con_LoadHistory();
+		historyLoaded = true;
 		return;
+	}
 
 	Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
 	Cvar_Set("shortversion", va("1.5x (%d)", BUILDNUMBER));

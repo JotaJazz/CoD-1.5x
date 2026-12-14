@@ -1,18 +1,18 @@
 #include "client.h"
 
-// Console history (up/down arrow) survives restarts: Main\console_history.txt, saved on quit.
+// Console history (up/down arrow) survives restarts: Main\console_history.txt (uo\ in United Offensive), saved on quit.
 // The engine keeps 32 field_t entries (0x11c bytes, text at +0x1c) and copies one into the console
 // field on recall, so each loaded entry is built the way the engine resets the field after Enter.
-#define CON_HISTORY ((BYTE*)0x14896E0)
+#define CON_HISTORY ((BYTE*)ADDR(0x14896E0, 0, 0x4E1A840))
 #define CON_HISTORY_SIZE 32
 #define CON_FIELD_SIZE 0x11C
-#define CON_NEXT_HISTORY (*(int*)0x148884C)
-#define CON_HISTORY_LINE (*(int*)0x1488844)
+#define CON_NEXT_HISTORY (*(int*)ADDR(0x148884C, 0, 0x4E199B0))
+#define CON_HISTORY_LINE (*(int*)ADDR(0x1488844, 0, 0x4E199A8))
 
 static void Con_HistoryPath(char* path, int size) {
 	GetModuleFileNameA(NULL, path, size);
 	char* slash = strrchr(path, '\\');
-	_snprintf(slash ? slash + 1 : path, size - (slash ? (int)(slash + 1 - path) : 0) - 1, "Main\\console_history.txt");
+	_snprintf(slash ? slash + 1 : path, size - (slash ? (int)(slash + 1 - path) : 0) - 1, cod_uo ? "uo\\console_history.txt" : "Main\\console_history.txt");
 	path[size - 1] = 0;
 }
 
@@ -47,9 +47,9 @@ void Con_LoadHistory() {
 		strncpy((char*)field + 0x1C, line, 255);
 		((int*)field)[0] = strlen((char*)field + 0x1C); // cursor at the end
 		((int*)field)[2] = 0x100;                       // as after Enter (CL_KeyDownEvent, 0x40DF01)
-		((int*)field)[3] = *(int*)0x5BCD38;
-		((int*)field)[4] = *(int*)0x5BCD3C;
-		((int*)field)[5] = *(int*)0x5BCD40;
+		((int*)field)[3] = *(int*)ADDR(0x5BCD38, 0, 0x5C3D58);
+		((int*)field)[4] = *(int*)ADDR(0x5BCD3C, 0, 0x5C3D5C);
+		((int*)field)[5] = *(int*)ADDR(0x5BCD40, 0, 0x5C3D60);
 		((int*)field)[6] = 1;
 		count++;
 	}
@@ -59,13 +59,13 @@ void Con_LoadHistory() {
 
 // Tab in the console: the engine lists the commands and cvars that start with the text. Here cvars are
 // listed with their value, and when nothing starts with the text, what contains it is listed.
-#define CON_FIELD_TEXT ((const char*)0x148887C)
-#define completionMatches (*(int*)0x8BBD28)
-#define completionString (*(const char**)0x8BC138) // what is being completed, without the slash
-#define completionPrefix ((const char*)0x8BBD38)   // common start of all the matches
-#define cvar_vars (*(cvar_t**)0x1912AE4)
+#define CON_FIELD_TEXT ((const char*)ADDR(0x148887C, 0, 0x4E199DC))
+#define completionMatches (*(int*)ADDR(0x8BBD28, 0, 0x8CE0C8))
+#define completionString (*(const char**)ADDR(0x8BC138, 0, 0x8CE4D8)) // what is being completed, without the slash
+#define completionPrefix ((const char*)ADDR(0x8BBD38, 0, 0x8CE0D8))   // common start of all the matches
+#define cvar_vars (*(cvar_t**)ADDR(0x1912AE4, 0, 0x4927E98))
 struct cmd_t { cmd_t* next; const char* name; };
-#define cmd_functions (*(cmd_t**)0x8D2618)
+#define cmd_functions (*(cmd_t**)ADDR(0x8D2618, 0, 0x964DB8))
 
 static void Con_PrintCvar(const cvar_t* var) {
 	if (Con_IsSecretCvar(var->name))
@@ -84,7 +84,7 @@ void __cdecl Con_PrintCvarMatch(const char* name) {
 
 void Con_CompleteCommand() {
 	completionMatches = -1; // the engine only counts when it completes a command or cvar name
-	((void(*)())0x40D9B0)();
+	((void(*)())ADDR(0x40D9B0, 0, 0x40E0B0))();
 	if (completionMatches != 0 || strlen(completionString) < 2)
 		return;
 
