@@ -20,7 +20,7 @@ void Cvar_SetForce(const char* name, const char* value) {
 		push value
 		push name
 		mov eax, 1
-		mov ecx, 0x43BBB0
+		mov ecx, Cvar_Set
 		call ecx
 		add esp, 8
 	}

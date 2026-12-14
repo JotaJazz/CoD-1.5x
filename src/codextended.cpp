@@ -9,18 +9,23 @@ static DWORD WINAPI UnsupportedVersionBox(LPVOID) {
 	return 0;
 }
 
-bool cod_sp;
+bool cod_sp, cod_uo;
 
 void codextended() {
 	srand(time(NULL));
 
-	// All hooks use fixed CoDMP 1.5 addresses, a few also have CoDSP 1.3 ones. As mss32.dll we are also
-	// loaded by the United Offensive exes: there we stay a plain Miles proxy, without patches or messages.
+	// All hooks use fixed CoDMP 1.5 addresses, some also have CoDSP 1.3 and CoDUOMP 1.51 ones. As mss32.dll
+	// we are also loaded by the other United Offensive exes: there we stay a plain Miles proxy.
 	if (find_cod_sp_version()) {
 		if (SP_LaunchMultiplayer()) // Steam's CoDSP.exe asked to join a server: CoDMP.exe takes over
 			return;
 		cod_sp = true;
 		apply_hooks_sp();
+		return;
+	}
+	if (find_cod_uo_version()) {
+		cod_uo = true;
+		apply_hooks_uo();
 		return;
 	}
 	if (!find_cod_version()) {

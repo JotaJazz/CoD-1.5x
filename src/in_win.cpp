@@ -4,9 +4,9 @@
 // Windows pointer speed and "enhance pointer precision" change the aim. WM_INPUT gives the
 // device counts instead.
 
-#define mouseActive (*(int*)MPSP(0x93B3A0, 0x8D6120))
-#define windowCenterX (*(int*)MPSP(0x93B398, 0x8D6118))
-#define windowCenterY (*(int*)MPSP(0x93B228, 0x8D5FA8))
+#define mouseActive (*(int*)ADDR(0x93B3A0, 0x8D6120, 0x9CDBC0))
+#define windowCenterX (*(int*)ADDR(0x93B398, 0x8D6118, 0x9CDBB8))
+#define windowCenterY (*(int*)ADDR(0x93B228, 0x8D5FA8, 0x9CDA48))
 
 static cvar_t* m_rawinput;
 static WNDPROC origWndProc;
@@ -41,7 +41,7 @@ void IN_InitRawInput(HWND hWnd) {
 }
 
 static void Sys_QueueMouseEvent(int deltaX, int deltaY) {
-	int queueEvent = MPSP(0x468930, 0x4522E0);
+	int queueEvent = ADDR(0x468930, 0x4522E0, 0x46BA10);
 	// Sys_QueueEvent: time in eax, then type, value, value2, ptrLength, ptr (cdecl).
 	// Don't name C variables like registers (dx, ax, ...): inline asm would push the register.
 	__asm {
@@ -60,7 +60,7 @@ void IN_MouseMove() {
 	R_GammaFrame(); // once per frame (IN_Frame), in MP and SP
 	if (!m_rawinput || !m_rawinput->integer || !origWndProc) {
 		rawDx = rawDy = 0;
-		void(*IN_Win32MouseMove)() = (void(*)())MPSP(0x466B70, 0x450640);
+		void(*IN_Win32MouseMove)() = (void(*)())ADDR(0x466B70, 0x450640, 0x469C20);
 		IN_Win32MouseMove();
 		return;
 	}

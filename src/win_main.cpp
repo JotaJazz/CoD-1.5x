@@ -21,9 +21,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	SetProcessDPIAware(); // otherwise Windows bitmap-scales the game window above 100% scaling
 
-	if (!cod_sp)
+	if (!cod_sp && !cod_uo) // the presence reads 1.5 server info
 		CL_DiscordInitialize();
 
-	WinMain_t main = (WinMain_t)MPSP(0x4694B0, 0x452D60);
+	WinMain_t main = (WinMain_t)ADDR(0x4694B0, 0x452D60, 0x46C5C0);
 	return main(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
 }

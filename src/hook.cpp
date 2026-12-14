@@ -126,3 +126,23 @@ void apply_hooks_sp() {
 	__call(0x4F8AD2, (int)R_Init);
 	__jmp(0x4508D7, (int)IN_MouseMove); // IN_Frame tail call
 }
+
+// CoDUOMP.exe 1.51 (United Offensive): native resolution and refresh rate, raw mouse input, DPI awareness,
+// alt tab, brightness. Addresses found by matching the CoDMP instruction sequences (same engine, rebuilt).
+void apply_hooks_uo() {
+	Cvar_Get = (Cvar_Get_t)0x43D9E0;
+	Cvar_Set = (Cvar_Set_t)0x43DC50;
+	Cvar_FindVar = (Cvar_FindVar_t)0x43D8F0;
+	Com_Printf = (Com_Printf_t)0x439CC0;
+	Com_DPrintf = (Com_DPrintf_t)0x439D20;
+	Com_Error = (Com_Error_t)0x43A020;
+	Cmd_AddCommand = (Cmd_AddCommand_t)0x42C3B0;
+	Cmd_ExecuteString = (Cmd_ExecuteString_t)0x42C590;
+
+	XUNLOCK((void*)0x4F45B0, 1); // alt tab, as in apply_hooks
+	memset((void*)0x4F45B0, 0x00, 1);
+
+	__call(0x56FB98, (int)WinMain);
+	__call(0x518062, (int)R_Init);
+	__jmp(0x469EB9, (int)IN_MouseMove); // IN_Frame tail call
+}
