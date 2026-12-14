@@ -2,15 +2,15 @@
 
 #include "shared.h"
 
-#define cls_realtime ((int*)0x15B8BC0) // 0x155F3E0)
-#define cls_state ((int*)0x15B8AA0)
+#define cls_realtime ((int*)ADDR(0x15B8BC0, 0, 0x4AD3E80))
+#define cls_state ((int*)ADDR(0x15B8AA0, 0, 0x4AD3D60))
 #define CA_DISCONNECTED 0 // cls_state in the main menu
-#define cls_keyCatchers ((int*)0x15B8AA4)
-#define clc_stringData ((PCHAR)0x148FCBC)
-#define clc_stringOffsets ((PINT)0x148DCBC)
-#define clc_wwwDisconnected (*(int*)0x18954C0) // HTTP download that goes on without the server
-#define clc_downloadSize (*(int*)0x18B9A78)
-#define clc_demoplaying ((PINT)0x18BA6CC)
+#define cls_keyCatchers ((int*)ADDR(0x15B8AA4, 0, 0x4AD3D64))
+#define clc_stringData ((PCHAR)ADDR(0x148FCBC, 0, 0x495E6F4))
+#define clc_stringOffsets ((PINT)ADDR(0x148DCBC, 0, 0x495C6F4))
+#define clc_wwwDisconnected (*(int*)ADDR(0x18954C0, 0, 0x4DC4404)) // HTTP download that goes on without the server
+#define clc_downloadSize (*(int*)ADDR(0x18B9A78, 0, 0x4DE89B8))
+#define clc_demoplaying ((PINT)ADDR(0x18BA6CC, 0, 0x4DE960C))
 #define cls_numglobalservers ((int*)0x15BD5E8)
 #define cls_pingUpdateSource ((int*)0x1894A74)
 
@@ -38,6 +38,8 @@ void Sys_Unload();
 // cl_main.cpp, cl_net.cpp (the stubs are naked: only for __call)
 void CL_Init();
 void CL_FrameStub();
+void CL_FrameStubUO();
+extern UINT_PTR pcl_frame;
 void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
 void CL_InitNetHooks();

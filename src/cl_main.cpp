@@ -21,19 +21,33 @@ void CL_FOVLimit() {
 void CL_Frame(int msec) {
 	if (!cl_running->integer) return;
 
-	CL_DiscordFrame();
+	if (!cod_uo) // Discord is only started for 1.5, see WinMain
+		CL_DiscordFrame();
 	CL_FOVLimit();
 	CL_UpdateFrame();
 	CL_DownloadFrame();
 }
 
-UINT_PTR pcl_frame = (UINT_PTR)0x412710;
+UINT_PTR pcl_frame; // CL_Frame, set by apply_hooks*
 void __declspec(naked) CL_FrameStub()
 {
 	__asm
 	{
 		push    eax
 		call	pcl_frame
+		call    CL_Frame
+		add     esp, 4
+		retn
+	}
+}
+
+// United Offensive: CL_Frame(msec on the stack, a second value in eax)
+void __declspec(naked) CL_FrameStubUO()
+{
+	__asm
+	{
+		push    dword ptr [esp + 4]
+		call    pcl_frame
 		call    CL_Frame
 		add     esp, 4
 		retn
@@ -68,36 +82,30 @@ void CL_Init(void) {
 	Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE); // see CL_RequestServers
 	cg_widescreenhud = Cvar_Get("cg_widescreenhud", "1", CVAR_ARCHIVE); // see hud.cpp
 	ui_widescreen = Cvar_Get("ui_widescreen", "1", CVAR_ARCHIVE);
-	if (cod_uo) { // the rest is for 1.5
-		static bool historyLoaded;
-		if (!historyLoaded)
-			Con_LoadHistory();
-		historyLoaded = true;
-		return;
-	}
-
-	Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
-	Cvar_Set("shortversion", va("1.5x (%d)", BUILDNUMBER));
-	// recommended settings are applied once; after that the player's config wins
-	cvar_t* defaultsApplied = Cvar_Get("cl_xdefaults", "0", CVAR_ARCHIVE);
-	if (!defaultsApplied->integer) {
-		Cvar_Set("r_overbrightbits", "0");
-		Cvar_Set("r_ignorehwgamma", "0");
-		Cvar_Set("cl_languagewarnings", "0");
-		Cvar_Set("cl_languagewarningsaserrors", "0");
-		Cvar_Set("com_hunkmegs", "512");
-		Cvar_Set("cl_xdefaults", "1");
-	}
-
-	Cmd_AddCommand("r_borderless", Cmd_Borderless);
 	Cmd_AddCommand("update", Cmd_Update);
+	if (!cod_uo) { // United Offensive keeps its version, defaults and master server
+		Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
+		Cvar_Set("shortversion", va("1.5x (%d)", BUILDNUMBER));
+		// recommended settings are applied once; after that the player's config wins
+		cvar_t* defaultsApplied = Cvar_Get("cl_xdefaults", "0", CVAR_ARCHIVE);
+		if (!defaultsApplied->integer) {
+			Cvar_Set("r_overbrightbits", "0");
+			Cvar_Set("r_ignorehwgamma", "0");
+			Cvar_Set("cl_languagewarnings", "0");
+			Cvar_Set("cl_languagewarningsaserrors", "0");
+			Cvar_Set("com_hunkmegs", "512");
+			Cvar_Set("cl_xdefaults", "1");
+		}
+
+		Cmd_AddCommand("r_borderless", Cmd_Borderless);
+		__call(0x415175, (int)CL_RequestServers); // NET_OutOfBandPrint in CL_GlobalServers_f
+	}
 
 	static bool initOnce; // CL_Init runs again on some restarts
 	if (!initOnce) {
 		initOnce = true;
 		Con_LoadHistory();
 		Update_Cleanup();
-		__call(0x415175, (int)CL_RequestServers); // NET_OutOfBandPrint in CL_GlobalServers_f
 	}
 
 	static bool updateStarted; // not initOnce: cl_updatecheck can be turned on before a later CL_Init

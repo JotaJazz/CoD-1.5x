@@ -67,6 +67,7 @@ void apply_hooks() {
 
 	unlock_client_structure(); // make some client cls_ structure members writeable etc
 
+	pcl_frame = 0x412710;
 	__call(0x43A6EF, (int)CL_FrameStub);
 
 	HUD_Init(); // widescreen HUD, see hud.cpp
@@ -155,6 +156,10 @@ void apply_hooks_uo() {
 	__call(0x43C7C7, (int)CL_Init);
 	HUD_Init(); // widescreen HUD and menus, see hud.cpp
 	CL_InitNetHooks(); // safe download names, chat time
+	pcl_frame = 0x413870;
+	__call(0x43C8C3, (int)CL_FrameStubUO); // FOV limit, update check, HTTP downloads
+	__jmp(0x43F040, (int)DL_BeginDownload); // HTTP downloads, see cl_net.cpp (2 arguments here)
+	__jmp(0x43F350, (int)DL_DownloadLoop);
 
 	__call(0x46B565, (int)CleanupExit); // saves the console history
 	__call(0x40E3C4, (int)Con_CompleteCommand); // Tab in the console
