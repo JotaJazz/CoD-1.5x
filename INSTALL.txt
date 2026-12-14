@@ -1,6 +1,7 @@
 CoD 1.5x - https://github.com/JotaJazz/CoD-1.5x
 
 Requires Call of Duty multiplayer patched to 1.5 (original copy).
+United Offensive (MP 1.51, SP 1.41) in the same folder is upgraded too.
 
 INSTALL / UPDATE
  1. Extract install.bat and cod15x.dll into your Call of Duty folder

@@ -6,6 +6,7 @@
   <b>A client-side upgrade for Call of Duty (2003) multiplayer 1.5</b><br>
   Native widescreen resolutions, Hor+ FOV, raw mouse input, working brightness in borderless,<br>
   safer and HTTPS server downloads, updates from the main menu.<br>
+  United Offensive gets the same, multiplayer and singleplayer.<br>
   No patched game executable: drop in one DLL.
 </p>
 
@@ -56,18 +57,25 @@
 |---|---|
 | **Blocks unofficial game DLLs** | The engine extracts `cgame`/`ui`/`game` DLLs from the highest-priority pk3, which can be one a server made you download, and loading a DLL runs its code. Only the official 1.5 DLLs are loaded now (SHA-256 checked *before* loading), including the later game DLL that the Steam version installs. `cl_allowCustomDlls 1` to allow others. |
 | **Safe server downloads** | The game saves each download under the name the server sends, without checking for `..`, so a server could write files outside `Main`. Only `folder/name.pk3` names are accepted now; anything else disconnects with an error. |
-| **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 exe and cgame/ui builds, never to an unknown build that would crash. |
+| **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 (and United Offensive 1.51/1.41) exes and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
 | **Crash reports** | If the game crashes, a report and a small memory dump are saved in `crashes\` next to the game and a message shows where. Attach them to an [issue](https://github.com/JotaJazz/CoD-1.5x/issues). Nothing is uploaded. |
 | **Leaner** | Unused code from the original client removed, including a string compare that ran on every audio call. |
 
 ### 📦 Install without patching the game
-The original release shipped a modified `CoDMP.exe`. This fork installs as `mss32.dll` next to the **unmodified** game, the same approach used by [CoD2x](https://github.com/callofduty2x/CoD2x). The United Offensive exes keep working untouched.
+The original release shipped a modified `CoDMP.exe`. This fork installs as `mss32.dll` next to the **unmodified** game, the same approach used by [CoD2x](https://github.com/callofduty2x/CoD2x). The same DLL also upgrades the United Offensive exes, see below.
 
 ### 🎯 Singleplayer
 `CoDSP.exe` (1.3, retail or Steam) also gets the native resolution and desktop refresh rate, raw mouse input (`m_rawinput`), High-DPI awareness, cinematics on wide screens, working Alt+Tab and a brightness (`r_gamma`) that applies on Windows 10/11. The rest of the features are multiplayer only.
 
 **Join from a server browser with Steam.** Steam's Call of Duty starts `CoDSP.exe` from the command line, and its DRM closes a `CoDMP.exe` that Steam did not start ("Failed to find Steam."). When `CoDSP.exe` gets `+connect` (`steam -applaunch 2620 +connect host:port`), it starts `CoDMP.exe` with the same arguments and waits, without a window, until it quits.
+
+### 🪖 United Offensive
+The expansion is installed in the same folder and loads the same `mss32.dll`, so it is upgraded too, with no extra step.
+
+**Multiplayer (`CoDUOMP.exe` 1.51):** native resolution (`r_mode 10` in the console) and desktop refresh rate, raw mouse input, High-DPI awareness, working Alt+Tab and brightness, Hor+ FOV, the widescreen HUD (corners and lagometer) and menus, official game DLLs only, safe and HTTPS server downloads, chat time, console history (`uo\console_history.txt`) and Tab, the 128-favorites fix, no flickering when loading a map, the server FOV limits and the update check (`/update`; the notice is shown in the console). Not in UO yet: the backup master server, the update popup in the menu and Discord.
+
+**Singleplayer (`CoDUOSP.exe` 1.41):** what `CoDSP.exe` gets: native resolution and refresh rate, raw mouse input, High-DPI awareness, working Alt+Tab and brightness.
 
 ### 🎮 Kept from CoDExtended 1.5x
 - FPS counter (`cg_xui_fps`, `cg_xui_fps_x`, `cg_xui_fps_y`)
@@ -84,7 +92,7 @@ You need an original, legitimately purchased copy of Call of Duty patched to **1
 
 1. Extract **`install.bat`** and **`cod15x.dll`** from the release zip into your Call of Duty folder.
 2. Double-click **`install.bat`** and choose **1 - Install / update**.
-3. Start multiplayer: the bottom-right corner shows **1.5x 2050**.
+3. Start multiplayer: the bottom-right corner shows **1.5x 2051**.
 
 Already on 2046 or newer? When a new release is out, type `/update` in the console and restart the game. From 2047 on, just answer **Yes** in the main menu: the game restarts by itself.
 
