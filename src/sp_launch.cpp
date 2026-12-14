@@ -7,6 +7,7 @@
 // the first, CoDSP.exe. Its DRM refuses a CoDMP.exe started from outside Steam ("Failed to find Steam."),
 // but accepts one started by the CoDSP.exe Steam launched, as long as that CoDSP.exe stays alive. So a
 // server browser joins with "steam -applaunch 2620 +connect host:port" and we hand it over here.
+// United Offensive (2640) is the same with CoDUOSP.exe and CoDUOMP.exe.
 
 // The CoDMP command line for a CoDSP one with +connect: `"mpExe" <same arguments>`; false without +connect.
 bool SP_MultiplayerCommandLine(const char* cmdline, const char* mpExe, char* out, int size) {
@@ -38,18 +39,18 @@ bool SP_MultiplayerCommandLine(const char* cmdline, const char* mpExe, char* out
 	return true;
 }
 
-// In CoDSP.exe: with +connect, runs CoDMP.exe from the same folder with the same arguments, waits for it and
-// ends this process with its exit code; never returns then. Without +connect or CoDMP.exe, returns false.
+// In CoDSP.exe/CoDUOSP.exe: with +connect, runs mpName (CoDMP.exe/CoDUOMP.exe) from the same folder with the same arguments, waits for it and
+// ends this process with its exit code; never returns then. Without +connect or mpName, returns false.
 // Runs from DllMain, before the game opens a window: waiting there is fine, the child is another process.
-bool SP_LaunchMultiplayer() {
+bool SP_LaunchMultiplayer(const char* mpName) {
 	char mp[MAX_PATH], cmd[2048];
 	DWORD len = GetModuleFileNameA(NULL, mp, sizeof(mp));
 	if (!len || len >= sizeof(mp))
 		return false;
 	char* slash = strrchr(mp, '\\');
-	if (!slash || (size_t)(slash - mp) + sizeof("\\CoDMP.exe") > sizeof(mp))
+	if (!slash || (size_t)(slash - mp) + 2 + strlen(mpName) > sizeof(mp))
 		return false;
-	strcpy(slash + 1, "CoDMP.exe");
+	strcpy(slash + 1, mpName);
 	if (GetFileAttributesA(mp) == INVALID_FILE_ATTRIBUTES)
 		return false;
 	if (!SP_MultiplayerCommandLine(GetCommandLineA(), mp, cmd, sizeof(cmd)))
