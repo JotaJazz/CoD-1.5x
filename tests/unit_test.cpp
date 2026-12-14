@@ -140,7 +140,7 @@ int main(int argc, char** argv) {
 	assert(!SP_MultiplayerCommandLine("CoDSP.exe x+connect a", mpexe, mpcmd, sizeof(mpcmd)) && !SP_MultiplayerCommandLine("CoDSP.exe", mpexe, mpcmd, sizeof(mpcmd)));
 	assert(!SP_MultiplayerCommandLine("CoDSP.exe +connect 1.2.3.4:28960", mpexe, mpcmd, 20) && !mpcmd[0]); // too long
 	assert(!SP_MultiplayerCommandLine(NULL, mpexe, mpcmd, sizeof(mpcmd)));
-	assert(!SP_LaunchMultiplayer()); // unit_test.exe has no +connect and no CoDMP.exe next to it
+	assert(!SP_LaunchMultiplayer("CoDMP.exe") && !SP_LaunchMultiplayer("CoDUOMP.exe")); // unit_test.exe has no +connect and no MP exe next to it
 
 	char hostbuf[16];
 	assert(Com_ParseHostPort("master.cod.pm", hostbuf, sizeof(hostbuf), 20510) == 20510 && !strcmp(hostbuf, "master.cod.pm"));
