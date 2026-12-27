@@ -9,6 +9,27 @@ static void __cdecl CL_CheckDownloadName(const char* localName) {
 		Com_Error(ERR_DROP, "Server tried to download a file with an unsafe name:\n%.100s", localName ? localName : "");
 }
 
+// CL_ParseDownload reads a block of up to 32767 bytes (a signed 16-bit length sent by the server) into a
+// stack buffer the size of one network message. MSG_ReadData writes the whole declared length even when
+// the packet is shorter, so a server claiming a block bigger than a message overflows the buffer and the
+// return address. A real block never exceeds the message it arrived in, so drop the connection above that.
+static DWORD msgReadData; // MSG_ReadData (eax = msg, edx = dest, ecx = length), set by CL_InitNetHooks
+
+static void __cdecl CL_DownloadBlockTooBig(int size) {
+	Com_Error(ERR_DROP, "Server sent an oversized download block (%d bytes)", size);
+}
+
+__declspec(naked) void CL_ReadDownloadBlockStub() {
+	__asm {
+		cmp ecx, MAX_MSGLEN
+		ja toobig
+		jmp msgReadData
+	toobig:
+		push ecx
+		call CL_DownloadBlockTooBig // ERR_DROP, never returns
+	}
+}
+
 static DWORD clBeginDownload, cmdTokenizeString; // set by CL_InitNetHooks
 
 __declspec(naked) void CL_BeginDownloadStub() {
@@ -75,8 +96,10 @@ __declspec(naked) void CL_TokenizeServerCommandStub() {
 void CL_InitNetHooks() {
 	clBeginDownload = ADDR(0x410D50, 0, 0x411AC0);
 	cmdTokenizeString = ADDR(0x42A700, 0, 0x42C240);
+	msgReadData = ADDR(0x447CE0, 0, 0x449D90);
 	__call(ADDR(0x410E76, 0, 0x411BE6), (int)CL_BeginDownloadStub); // only caller, in CL_NextDownload
 	__call(ADDR(0x4016E4, 0, 0x4016F4), (int)CL_TokenizeServerCommandStub); // chat time, see CL_ChatTime
+	__call(ADDR(0x417E7C, 0, 0x4192DE), (int)CL_ReadDownloadBlockStub); // the only MSG_ReadData call, in CL_ParseDownload
 }
 
 // HTTP server downloads (sv_wwwDownload): the engine's old HTTP library (libwww) has no HTTPS. These two

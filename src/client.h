@@ -2,6 +2,8 @@
 
 #include "shared.h"
 
+#define MAX_MSGLEN 0x4000 // size of one network message; a download block can't exceed it, see cl_net.cpp
+
 #define cls_realtime ((int*)ADDR(0x15B8BC0, 0, 0x4AD3E80))
 #define cls_state ((int*)ADDR(0x15B8AA0, 0, 0x4AD3D60))
 #define CA_DISCONNECTED 0 // cls_state in the main menu
@@ -46,6 +48,7 @@ void CL_FrameStubUO();
 extern UINT_PTR pcl_frame;
 void CL_BeginDownloadStub();
 void CL_TokenizeServerCommandStub();
+void CL_ReadDownloadBlockStub();
 void CL_InitNetHooks();
 void __cdecl CL_RequestServers(int sock, netadr_t adr, const char* query);
 int __cdecl DL_BeginDownload(const char* localName, const char* url, int debug);

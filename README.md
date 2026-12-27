@@ -57,6 +57,7 @@
 |---|---|
 | **Blocks unofficial game DLLs** | The engine extracts `cgame`/`ui`/`game` DLLs from the highest-priority pk3, which can be one a server made you download, and loading a DLL runs its code. Only the official 1.5 DLLs are loaded now (SHA-256 checked *before* loading), including the later game DLL that the Steam version installs. `cl_allowCustomDlls 1` to allow others. |
 | **Safe server downloads** | The game saves each download under the name the server sends, without checking for `..`, so a server could write files outside `Main`. Only `folder/name.pk3` names are accepted now; anything else disconnects with an error. |
+| **Rejects oversized download blocks** | A server sends each download block with its own length; the stock client copied that many bytes into a fixed buffer without checking, so a malicious server could overflow it. A block bigger than one network message now drops the connection instead. |
 | **Version-checked patches** | Patches are applied only to the official CoDMP 1.5 (and United Offensive 1.51/1.41) exes and cgame/ui builds, never to an unknown build that would crash. |
 | **Your settings stick** | Recommended settings are applied once, not forced on every start. |
 | **Crash reports** | If the game crashes, a report and a small memory dump are saved in `crashes\` next to the game and a message shows where. Attach them to an [issue](https://github.com/JotaJazz/CoD-1.5x/issues). Nothing is uploaded. |
