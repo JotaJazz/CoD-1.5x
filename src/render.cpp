@@ -5,10 +5,12 @@
 SCR_DrawString_t SCR_DrawString = (SCR_DrawString_t)0x4E3F00; // apply_hooks_uo sets the UO ones
 RE_SetColor_t RE_SetColor = (RE_SetColor_t)0x4EA700;
 
-static void R_PatchNativeMode();
+static bool R_PatchNativeMode();
+static void R_DefaultNativeMode();
 
 void R_Init(void) {
-	R_PatchNativeMode(); // before the engine reads the vidmode table
+	if (R_PatchNativeMode()) // before the engine reads the vidmode table
+		R_DefaultNativeMode();
 
 	// Without r_displayRefresh, Windows picks any rate for the fullscreen mode (often 60 Hz).
 	// In the native modes ask for the desktop rate; the engine falls back to default if it fails.
@@ -68,13 +70,13 @@ static __declspec(naked) void SEH_StringEd_GetString_Stub() {
 	}
 }
 
-static void R_PatchNativeMode() {
+static bool R_PatchNativeMode() {
 	struct vidmode_t { const char* description; int width, height; float pixelAspect; };
 	vidmode_t* modes = (vidmode_t*)ADDR4(0x5B21C0, 0x564A28, 0x5CE838, 0x57B4A8);
 
 	int width, height;
 	if (!GetDesktopResolution(&width, &height))
-		return;
+		return false;
 
 	for (int i = 0; i < 2; i++) {
 		int mode = 10 + i;
@@ -87,6 +89,19 @@ static void R_PatchNativeMode() {
 
 	if (!orig_SEH_StringEd_GetString)
 		orig_SEH_StringEd_GetString = (DWORD)DetourFunction((PBYTE)ADDR4(0x4B1590, 0x4A1300, 0x472A70, 0x4A5F60), (PBYTE)SEH_StringEd_GetString_Stub);
+	return true;
+}
+
+// Use the monitor's native resolution (mode 10) by default: a fresh install has no r_mode yet, and an
+// older install that never left the stock 640x480/800x600 is moved once. cl_xnativemode marks it done, so
+// a resolution the player picks afterwards sticks. Runs before the engine registers (latches) r_mode.
+static void R_DefaultNativeMode() {
+	if (Cvar_Get("cl_xnativemode", "0", CVAR_ARCHIVE)->integer)
+		return;
+	int mode = Cvar_VariableIntegerValue("r_mode"); // 0 when r_mode is not set yet (fresh install)
+	if (mode == 0 || mode == 3 || mode == 4)
+		Cvar_Set("r_mode", "10");
+	Cvar_Set("cl_xnativemode", "1");
 }
 
 // r_gamma: the engine sets the gamma ramp of the monitor when the renderer starts, but in borderless (and in SP)

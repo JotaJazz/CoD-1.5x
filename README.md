@@ -27,7 +27,7 @@
 ### 🖥️ Display
 | | |
 |---|---|
-| **Native resolution** | The stock game has no 16:9 modes at all. Your desktop resolution (e.g. 1920x1080) is now available as `r_mode 10`, and appears in the in-game **Video** menu with its real size. `r_mode 11` is native too. |
+| **Native resolution** | The stock game has no 16:9 modes at all. Your desktop resolution (e.g. 1920x1080) is now available as `r_mode 10`, appears in the in-game **Video** menu with its real size, and is selected automatically on a new install (or if you were still on the stock 640×480 / 800×600). Pick any other mode and it sticks. `r_mode 11` is native too. |
 | **Hor+ widescreen FOV** | On 16:9 the stock game crops the top and bottom of the view. Now `cg_fov` is the 4:3 horizontal FOV, so widescreen keeps the full vertical view and gains on the sides (`cg_fov 80` → 96.4° at 16:9). Mouse sensitivity and sniper zoom feel unchanged. |
 | **Widescreen HUD** | The stock HUD is stretched to the screen width on 16:9 (round icons become ovals, text gets too big). Now it keeps its 4:3 proportions in the center of the screen, chat and game messages included; full-screen overlays still cover the whole screen and the sniper scope gets black bars. The compass and stance go to the bottom-left corner of the screen, weapon, ammo, health and the lagometer to the right edge. `cg_widescreenhud 2` keeps them in the 4:3 area, `0` for the stock behaviour. |
 | **Widescreen menus** | The menus get the same fix: buttons, text and cursor keep 4:3 proportions, backgrounds still fill the screen. `ui_widescreen 0` for the stock behaviour. And a little "CoD still rocks!" in the bottom-left corner. |
