@@ -27,11 +27,12 @@
 ### 🖥️ Display
 | | |
 |---|---|
+| **CoD 1.5x menu** | **Options → CoD 1.5x** (or `/cod15x` in the console) has the settings of this client in one page: resolution, borderless, refresh rate, brightness, widescreen, raw mouse and more. In United Offensive multiplayer too. |
 | **Native resolution** | The stock game has no 16:9 modes at all. Your desktop resolution (e.g. 1920x1080) is now available as `r_mode 10`, appears in the in-game **Video** menu with its real size, and is selected automatically on a new install (or if you were still on the stock 640×480 / 800×600). Pick any other mode and it sticks. `r_mode 11` is native too. |
 | **Hor+ widescreen FOV** | On 16:9 the stock game crops the top and bottom of the view. Now `cg_fov` is the 4:3 horizontal FOV, so widescreen keeps the full vertical view and gains on the sides (`cg_fov 80` → 96.4° at 16:9). Mouse sensitivity and sniper zoom feel unchanged. |
 | **Widescreen HUD** | The stock HUD is stretched to the screen width on 16:9 (round icons become ovals, text gets too big). Now it keeps its 4:3 proportions in the center of the screen, chat and game messages included; full-screen overlays still cover the whole screen and the sniper scope gets black bars. The compass and stance go to the bottom-left corner of the screen, weapon, ammo, health and the lagometer to the right edge. `cg_widescreenhud 2` keeps them in the 4:3 area, `0` for the stock behaviour. |
 | **Widescreen menus** | The menus get the same fix: buttons, text and cursor keep 4:3 proportions, backgrounds still fill the screen. `ui_widescreen 0` for the stock behaviour. And a little "CoD still rocks!" in the bottom-left corner. |
-| **Correct refresh rate** | In fullscreen the game could fall back to 60 Hz on a 75/144 Hz monitor. Native modes now use your desktop refresh rate. |
+| **Correct refresh rate** | In fullscreen the game could fall back to 60 Hz on a 75/144 Hz monitor. Native modes now use your desktop refresh rate, or the one you pick in the CoD 1.5x menu. |
 | **Fixed borderless mode** | `r_borderless 1` rendered at an unrelated size inside a fullscreen window; it now renders at native resolution. Also fixed a memory corruption bug in the command. |
 | **Brightness in borderless** | `r_gamma` is kept: in borderless something in Windows resets it a second after the game sets it, so the brightness slider did nothing. The desktop gets its own brightness back on alt-tab, on exit and after a crash. `r_ignorehwgamma 1` turns it off. |
 | **High-DPI aware** | Correct native resolution and a sharp window with Windows scaling at 125% / 150%. |
@@ -74,7 +75,7 @@ The original release shipped a modified `CoDMP.exe`. This fork installs as `mss3
 ### 🪖 United Offensive
 The expansion is installed in the same folder and loads the same `mss32.dll`, so it is upgraded too, with no extra step.
 
-**Multiplayer (`CoDUOMP.exe` 1.51):** native resolution (`r_mode 10` in the console) and desktop refresh rate, raw mouse input, High-DPI awareness, working Alt+Tab and brightness, Hor+ FOV, the widescreen HUD (corners and lagometer) and menus, official game DLLs only, safe and HTTPS server downloads, chat time, console history (`uo\console_history.txt`) and Tab, the 128-favorites fix, no flickering when loading a map, the server FOV limits and the update check (`/update`; the notice is shown in the console). Not in UO yet: the backup master server, the update popup in the menu and Discord.
+**Multiplayer (`CoDUOMP.exe` 1.51):** the CoD 1.5x menu, native resolution (`r_mode 10` in the console) and desktop refresh rate, raw mouse input, High-DPI awareness, working Alt+Tab and brightness, Hor+ FOV, the widescreen HUD (corners and lagometer) and menus, official game DLLs only, safe and HTTPS server downloads, chat time, console history (`uo\console_history.txt`) and Tab, the 128-favorites fix, no flickering when loading a map, the server FOV limits and the update check (`/update`; the notice is shown in the console). Not in UO yet: the backup master server, the update popup in the menu and Discord.
 
 **Singleplayer (`CoDUOSP.exe` 1.41):** what `CoDSP.exe` gets: native resolution and refresh rate, raw mouse input, High-DPI awareness, working Alt+Tab and brightness.
 
@@ -129,7 +130,9 @@ Rename `mss32.dll` to `mss32_original.dll`, then copy `cod15x.dll` into the fold
 | `cl_wwwDownload` | `1` | Server downloads over HTTP/HTTPS when the server offers them. `0` = always from the game server. |
 | `cg_xui_fps` | `1` | FPS counter; position with `cg_xui_fps_x` / `cg_xui_fps_y`. |
 | `cl_allowCustomDlls` | `0` | `1` = allow non-official cgame/ui/game DLLs. Only for servers you trust. |
-| `r_displayRefresh` | auto | Set it yourself to force a refresh rate. |
+| `/cod15x` | | Open the CoD 1.5x settings page. |
+| `r_refreshRate` | `0` | Refresh rate in fullscreen, in Hz, saved. `0` = automatic (the desktop rate in native modes). Used after `/vid_restart`. |
+| `r_displayRefresh` | auto | The engine's own setting, not saved. Used when `r_refreshRate` is `0`. |
 | `cl_masterServer2` | `master.cod.pm` | Second master for the server list (`host` or `host:port`). `""` = off. |
 | `cg_chattime` | `1` | Time in front of chat messages. |
 | `cl_updatecheck` | `1` | Check GitHub for a newer release at startup. `0` = never connect. |

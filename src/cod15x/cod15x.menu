@@ -1,0 +1,353 @@
+R"MENU(
+// The CoD 1.5x page of the options, compiled into the DLL (cl_menu.cpp) and added to ui_mp/options.menu when
+// the game loads it. COD15X_REFRESH_RATES is defined there. The ui_x_ cvars take effect with Apply.
+menuDef
+{
+	name "options_cod15x"
+	fullScreen 1
+	rect 0 0 640 480
+	focusColor .98 .96 .39 1
+	soundloop ""
+	onOpen { exec "cod15x load"; }
+	onESC { close options_cod15x; open options_menu; }
+	#include "ui_mp/menu_background.menu"
+
+	itemDef
+	{
+		name cod15x_back
+		style 1
+		rect 105 40 430 345
+		border 1
+		bordercolor .5 .5 .5 .5
+		backcolor 0 0 0 .7
+		visible 1
+		decoration
+	}
+	itemDef
+	{
+		name cod15x_title
+		text "CoD 1.5x"
+		type 1
+		style 0
+		textstyle 3
+		textscale .35
+		rect 120 48 400 13
+		textalign 0
+		textalignx 0
+		textaligny 12
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	itemDef
+	{
+		name cod15x_title
+		text "Video"
+		type 1
+		style 0
+		textstyle 3
+		textscale .3
+		rect 120 72 400 13
+		textalign 0
+		textalignx 0
+		textaligny 12
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	itemDef
+	{
+		name cod15x
+		text "Resolution:"
+		type 12
+		cvar "ui_x_mode"
+		cvarFloatList { "@MENU_640480" 3 "@MENU_800600" 4 "@MENU_1024768" 6 "@MENU_1152864" 7 "@MENU_12801024" 8 "@MENU_16001200" 9 "@MENU_20481536" 10 }
+		rect 120 88 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Display Mode:"
+		type 12
+		cvar "ui_x_display"
+		cvarFloatList { "Fullscreen" 1 "Borderless" 2 "Windowed" 0 }
+		rect 120 103 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Refresh Rate (fullscreen):"
+		type 12
+		cvar "ui_x_refresh"
+		cvarFloatList { COD15X_REFRESH_RATES }
+		rect 120 118 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x_apply
+		text "Apply"
+		type 1
+		style 1
+		textstyle 3
+		textscale .25
+		rect 270 136 100 20
+		textalign 1
+		textalignx 50
+		textaligny 14
+		forecolor .9 .9 .95 1
+		backcolor .1747 .1903 .2335 .8
+		border 1
+		bordercolor 0 0 0 .4
+		visible 1
+		mouseEnter { play "mouse_over"; setitemcolor cod15x_apply backcolor .50 .45 0 .8 }
+		mouseExit { setitemcolor cod15x_apply backcolor .1747 .1903 .2335 .8 }
+		action { play "mouse_click"; exec "cod15x apply" }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Brightness:"
+		type 10
+		cvarfloat "r_gamma" 1 .5 3
+		rect 120 163 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x_title
+		text "Screen"
+		type 1
+		style 0
+		textstyle 3
+		textscale .3
+		rect 120 185 400 13
+		textalign 0
+		textalignx 0
+		textaligny 12
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	itemDef
+	{
+		name cod15x
+		text "Widescreen FOV:"
+		type 11
+		cvar "cg_widescreenfov"
+		rect 120 201 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Widescreen HUD:"
+		type 12
+		cvar "cg_widescreenhud"
+		cvarFloatList { "Screen corners" 1 "Centered 4:3" 2 "Stretched" 0 }
+		rect 120 216 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Widescreen Menus:"
+		type 11
+		cvar "ui_widescreen"
+		rect 120 231 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "FPS Counter:"
+		type 11
+		cvar "cg_xui_fps"
+		rect 120 246 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x_title
+		text "Game"
+		type 1
+		style 0
+		textstyle 3
+		textscale .3
+		rect 120 268 400 13
+		textalign 0
+		textalignx 0
+		textaligny 12
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	itemDef
+	{
+		name cod15x
+		text "Raw Mouse Input:"
+		type 11
+		cvar "m_rawinput"
+		rect 120 284 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Chat Time:"
+		type 11
+		cvar "cg_chattime"
+		rect 120 299 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "HTTP Downloads:"
+		type 11
+		cvar "cl_wwwDownload"
+		rect 120 314 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x
+		text "Check for Updates:"
+		type 11
+		cvar "cl_updatecheck"
+		rect 120 329 400 13
+		textalign 2
+		textalignx 200
+		textaligny 11
+		textscale .225
+		style 1
+		backcolor 0 0 .25 .3
+		forecolor .9 .9 .9 1
+		visible 1
+		mouseEnter { play "mouse_over"; }
+		action { play "mouse_click"; }
+	}
+	itemDef
+	{
+		name cod15x_done
+		text "@MENU_BACK"
+		type 1
+		style 1
+		textstyle 3
+		textscale .25
+		rect 270 350 100 20
+		textalign 1
+		textalignx 50
+		textaligny 14
+		forecolor .9 .9 .95 1
+		backcolor .1747 .1903 .2335 .8
+		border 1
+		bordercolor 0 0 0 .4
+		visible 1
+		mouseEnter { play "mouse_over"; setitemcolor cod15x_done backcolor .50 .45 0 .8 }
+		mouseExit { setitemcolor cod15x_done backcolor .1747 .1903 .2335 .8 }
+		action { play "mouse_click"; close options_cod15x; open options_menu; }
+	}
+}
+)MENU"

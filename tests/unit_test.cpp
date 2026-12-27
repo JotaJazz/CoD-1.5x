@@ -168,6 +168,17 @@ int main(int argc, char** argv) {
 	assert(Com_ContainsNoCase("cg_Fov", "FOV") && Com_ContainsNoCase("abc", "") && !Com_ContainsNoCase("ab", "abc") && !Com_ContainsNoCase("", "a"));
 	assert(Con_IsSecretCvar("rconPassword") && Con_IsSecretCvar("g_password") && Con_IsSecretCvar("cl_cdkey") && !Con_IsSecretCvar("cg_fov"));
 
+	int item, menu;
+	const char* menuText = "{ menuDef { a \"}\" /* } */ } // }\n} // end }";
+	assert(Menu_FindInsertPoints(menuText, &item, &menu) && item == 26 && menu == 33);
+	assert(!Menu_FindInsertPoints("{ }", &item, &menu) && !Menu_FindInsertPoints("", &item, &menu));
+
+	assert(PickRefreshRate(true, true, 0, 0, 0, 144) == 144);    // automatic: the desktop rate
+	assert(PickRefreshRate(true, true, 0, 60, 144, 144) == 60);  // the player's r_displayRefresh wins over automatic
+	assert(PickRefreshRate(true, false, 0, 144, 144, 144) == 0); // non-native mode: undo ours
+	assert(PickRefreshRate(true, false, 75, 144, 144, 144) == 75 && PickRefreshRate(true, true, 0, 75, 75, 144) == 144);
+	assert(PickRefreshRate(false, true, 75, 75, 75, 144) == 0 && PickRefreshRate(false, true, 75, 60, 0, 144) == 60); // windowed
+
 	printf("ok\n");
 	return 0;
 }

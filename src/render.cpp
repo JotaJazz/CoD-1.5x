@@ -12,22 +12,21 @@ void R_Init(void) {
 	if (R_PatchNativeMode()) // before the engine reads the vidmode table
 		R_DefaultNativeMode();
 
-	// Without r_displayRefresh, Windows picks any rate for the fullscreen mode (often 60 Hz).
-	// In the native modes ask for the desktop rate; the engine falls back to default if it fails.
-	static bool refreshSetByUs;
+	// Without r_displayRefresh, Windows picks any rate for the fullscreen mode (often 60 Hz). Use the player's
+	// r_refreshRate, or the desktop rate in the native modes; the engine falls back to default if it fails.
+	static int refreshSetByUs;
 	int mode = Cvar_VariableIntegerValue("r_mode");
-	bool native = Cvar_VariableIntegerValue("r_fullscreen") && (mode == 10 || mode == 11);
 	DEVMODEA desktop = { 0 };
 	desktop.dmSize = sizeof(desktop);
-	if (native && !Cvar_VariableIntegerValue("r_displayRefresh")
-		&& EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &desktop) && desktop.dmDisplayFrequency > 1) {
-		Cvar_Set("r_displayRefresh", va("%d", desktop.dmDisplayFrequency));
-		refreshSetByUs = true;
-	}
-	else if (!native && refreshSetByUs) { // other modes may not support the desktop rate
-		Cvar_Set("r_displayRefresh", "0");
-		refreshSetByUs = false;
-	}
+	EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &desktop);
+	cvar_t* refresh = Cvar_FindVar("r_displayRefresh"); // latched: a value just set by the player is still pending
+	int current = refresh ? atoi(refresh->latchedString ? refresh->latchedString : refresh->string) : 0;
+	int rate = PickRefreshRate(Cvar_VariableIntegerValue("r_fullscreen") != 0, mode == 10 || mode == 11,
+		Cvar_VariableIntegerValue("r_refreshRate"), current, refreshSetByUs, desktop.dmDisplayFrequency);
+	if (rate != current)
+		Cvar_Set("r_displayRefresh", va("%d", rate));
+	if (rate != current || !rate)
+		refreshSetByUs = rate;
 
 	void(*oR_Init)() = (void(*)())ADDR4(0x4BF480, 0x4A8CE0, 0x4C4DE0, 0x4AD9C0);
 	oR_Init();

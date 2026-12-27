@@ -56,8 +56,14 @@ HMODULE WINAPI hLoadLibraryA(LPSTR lpFileName) {
 
 	if (strstr(lpFileName, "ui_mp") || strstr(lpFileName, "userinterface")) { /* clients updated by server */
 		ui_mp = 0; // as cgame_mp below
-		if (cod_uo) // no UO ui patches yet: the menus are fixed from the exe (hud.cpp)
+		ui_updateMenuName = NULL;
+		if (cod_uo) { // the menus are fixed from the exe (hud.cpp, cl_menu.cpp)
+			if (IsOfficialModule(pBase, 1102394023, 0x241000)) {
+				Main_UnprotectModule(hModule);
+				UI_InitUO(pBase);
+			}
 			return hModule;
+		}
 		if (!IsOfficialModule(pBase, 1100126696, 0x226000)) {
 			Com_Printf("^3%s is not the official 1.5 build, 1.5x ui patches skipped\n", lpFileName);
 			return hModule;

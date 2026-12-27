@@ -12,17 +12,6 @@
 static bool popupPending;       // a new version to offer, waiting for the main menu
 static bool restartAfterUpdate; // asked for in the main menu: restart when it is installed
 
-static void UI_SetActiveMenu(int menu) {
-	__asm {
-		push menu
-		push 7 // UI_SET_ACTIVE_MENU
-		mov eax, dword ptr ds:[0x18E2B5C] // uivm
-		mov ecx, 0x465770 // VM_Call
-		call ecx
-		add esp, 8
-	}
-}
-
 static void CL_AnnounceUpdate(int build) {
 	Com_Printf("^3CoD 1.5x %d is available: type ^7/update^3 to install it, or get it from " UPDATE_URL "\n", build);
 	Cvar_Set("shortversion", va("update: %d", build)); // the menu has room for about 12 characters

@@ -71,6 +71,7 @@ void apply_hooks() {
 	__call(0x43A6EF, (int)CL_FrameStub);
 
 	HUD_Init(); // widescreen HUD, see hud.cpp
+	Menu_Init(); // CoD 1.5x page of the options, see cl_menu.cpp
 
 	CL_InitNetHooks(); // safe download names, chat time
 
@@ -170,6 +171,7 @@ void apply_hooks_uo() {
 	__call(0x43C166, (int)CL_Init);
 	__call(0x43C7C7, (int)CL_Init);
 	HUD_Init(); // widescreen HUD and menus, see hud.cpp
+	Menu_Init(); // CoD 1.5x page of the options, see cl_menu.cpp
 	CL_InitNetHooks(); // safe download names, chat time
 	pcl_frame = 0x413870;
 	__call(0x43C8C3, (int)CL_FrameStubUO); // FOV limit, update check, HTTP downloads

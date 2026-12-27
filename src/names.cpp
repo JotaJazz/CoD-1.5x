@@ -141,3 +141,31 @@ bool Con_IsSavedHistoryLine(const char* line) {
 		return false;
 	return !Com_ContainsNoCase(line, "password");
 }
+
+// Where to add to a .menu file { menuDef { ... } }: at the end of its last menu (*item) and after it (*menu),
+// that is, its last two closing braces. Braces in comments and strings don't count.
+bool Menu_FindInsertPoints(const char* text, int* item, int* menu) {
+	*item = *menu = -1;
+	for (const char* p = text; *p; p++) {
+		if (p[0] == '/' && p[1] == '/') {
+			while (p[1] && p[1] != '\n')
+				p++;
+		}
+		else if (p[0] == '/' && p[1] == '*') {
+			p = strstr(p + 2, "*/");
+			if (!p)
+				break;
+			p++;
+		}
+		else if (*p == '"') {
+			p = strchr(p + 1, '"');
+			if (!p)
+				break;
+		}
+		else if (*p == '}') {
+			*item = *menu;
+			*menu = (int)(p - text);
+		}
+	}
+	return *item >= 0;
+}

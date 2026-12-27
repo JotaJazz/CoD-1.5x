@@ -147,6 +147,7 @@
     <ClCompile Include="src\cgame.cpp" />
     <ClCompile Include="src\cl_console.cpp" />
     <ClCompile Include="src\cl_main.cpp" />
+    <ClCompile Include="src\cl_menu.cpp" />
     <ClCompile Include="src\cl_net.cpp" />
     <ClCompile Include="src\cl_update.cpp" />
     <ClCompile Include="src\codextended.cpp" />

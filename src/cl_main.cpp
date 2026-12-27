@@ -54,15 +54,19 @@ void __declspec(naked) CL_FrameStubUO()
 	}
 }
 
+void R_SetBorderless() {
+	Cvar_Set("r_borderless", "1");
+	Cvar_Set("r_fullscreen", "0");
+	Cvar_Set("r_mode", "11"); // native desktop resolution, see R_PatchNativeMode
+	Cvar_Set("com_introplayed", "1");
+}
+
 void Cmd_Borderless() {
 	if (Cmd_Argc() > 1) {
 		Cvar_Set("r_borderless", Cmd_Argv(1));
 
-		if (Cvar_VariableIntegerValue("r_borderless")) {
-			Cvar_Set("r_fullscreen", "0");
-			Cvar_Set("r_mode", "11"); // native desktop resolution, see R_PatchNativeMode
-			Cvar_Set("com_introplayed", "1");
-		}
+		if (Cvar_VariableIntegerValue("r_borderless"))
+			R_SetBorderless();
 
 		Cmd_ExecuteString("vid_restart");
 	}
@@ -82,7 +86,9 @@ void CL_Init(void) {
 	Cvar_Get("cl_masterServer2", "master.cod.pm", CVAR_ARCHIVE); // see CL_RequestServers
 	cg_widescreenhud = Cvar_Get("cg_widescreenhud", "1", CVAR_ARCHIVE); // see hud.cpp
 	ui_widescreen = Cvar_Get("ui_widescreen", "1", CVAR_ARCHIVE);
+	Cvar_Get("r_refreshRate", "0", CVAR_ARCHIVE); // Hz in fullscreen, 0 = automatic; read by R_Init
 	Cmd_AddCommand("update", Cmd_Update);
+	Cmd_AddCommand("cod15x", Cmd_Menu);
 	if (!cod_uo) { // United Offensive keeps its version, defaults and master server
 		Cvar_Set("version", va("COD MP 1.5x build %d %s %s win-x86", BUILDNUMBER, __DATE__, __TIME__));
 		Cvar_Set("shortversion", va("1.5x (%d)", BUILDNUMBER));

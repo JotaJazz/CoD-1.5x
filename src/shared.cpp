@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "client.h"
 
 void Q_strncpyz(char *dest, const char *src, int destsize) {
 	if (!src) {
@@ -44,15 +44,13 @@ int Q_stricmp(const char *s1, const char *s2) {
 }
 
 int Cmd_Argc() {
-	return *(int*)0x8D5020;
+	return *(int*)ADDR(0x8D5020, 0, 0x9677C0);
 }
-
-char** cmd_argv = (char**)0x8D2620;
 
 char* Cmd_Argv(int index) {
 	if (index >= Cmd_Argc())
 		return "";
-	return cmd_argv[index];
+	return ((char**)ADDR(0x8D2620, 0, 0x964DC0))[index];
 }
 
 char *Info_ValueForKey(const char *s, const char *key) {

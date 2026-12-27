@@ -9,6 +9,7 @@ bool Sys_FileSha256(const char* path, char hex[65]);
 float HorPlusFov(float fov, float aspect);
 float HudScale(int width, int height);
 int HudAnchor(float x, float w);
+int PickRefreshRate(bool fullscreen, bool native, int chosen, int current, int setByUs, int desktop);
 
 // names.cpp
 char* Q_CleanStr(char* string, bool colors = false);
@@ -18,6 +19,7 @@ const char* Com_GametypeName(char* gt, bool colors = false);
 bool Com_IsSafeDownloadName(const char* name);
 int Com_ParseHostPort(const char* address, char* host, int hostSize, int defaultPort);
 const char* Com_AddChatTime(const char* cmd, const char* time, char* out, int size);
+bool Menu_FindInsertPoints(const char* text, int* item, int* menu);
 bool Con_IsSavedHistoryLine(const char* line);
 bool Com_ContainsNoCase(const char* text, const char* part);
 bool Con_IsSecretCvar(const char* name);

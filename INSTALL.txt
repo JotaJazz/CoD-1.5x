@@ -18,6 +18,7 @@ back to mss32.dll.
 If the game crashes, a report is saved in the "crashes" folder: please attach it
 to an issue on GitHub.
 
+In the game: Options > CoD 1.5x has the settings of this client.
 Useful settings: r_mode 10 (native resolution), m_rawinput 0/1 (raw mouse),
 r_borderless 1, cg_widescreenfov 0/1 (Hor+ FOV), cl_updatecheck 0/1,
 cl_allowCustomDlls 1 (allow mod DLLs).

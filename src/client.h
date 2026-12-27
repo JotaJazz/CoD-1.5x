@@ -60,6 +60,11 @@ void CL_UpdateFrame();
 void Cmd_Update();
 void __cdecl UI_GetAutoUpdate();
 
+// cl_menu.cpp
+void R_SetBorderless(); // cl_main.cpp
+void Menu_Init();
+void Cmd_Menu();
+
 // cl_console.cpp
 void Con_LoadHistory();
 void Con_SaveHistory();
@@ -69,6 +74,9 @@ void Con_CompleteCommand();
 // cgame.cpp, ui.cpp: called with the base of the official DLL once it is loaded
 void CG_Init(DWORD base);
 void UI_Init(DWORD base);
+void UI_InitUO(DWORD base);
+extern const char** ui_updateMenuName; // menu opened by UI_SET_ACTIVE_MENU 9, NULL with an unknown ui DLL
+void UI_SetActiveMenu(int menu);
 extern DWORD ui_mp; // base of the official ui DLL, 0 if another build is loaded
 
 // hud.cpp

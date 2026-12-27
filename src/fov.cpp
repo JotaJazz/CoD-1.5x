@@ -22,3 +22,13 @@ int HudAnchor(float x, float w) {
 	bool left = x < 640.0f / 3, right = x + w > 1280.0f / 3;
 	return left == right ? 0 : left ? -1 : 1;
 }
+
+// The r_displayRefresh to use (0 = let Windows pick). chosen: r_refreshRate, 0 = automatic. current: r_displayRefresh
+// now; when it isn't what we set last (setByUs), the player set it in the console and automatic respects it.
+int PickRefreshRate(bool fullscreen, bool native, int chosen, int current, int setByUs, int desktop) {
+	if (fullscreen && chosen > 0)
+		return chosen;
+	if (current && current != setByUs)
+		return current;
+	return fullscreen && native && desktop > 1 ? desktop : 0; // other modes may not support the desktop rate
+}
